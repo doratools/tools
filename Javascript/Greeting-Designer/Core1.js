@@ -615,16 +615,18 @@
         return GD.TEMPLATES.find((t) => t.id === state.selectedId) || GD.TEMPLATES[0];
     }
 
-        function buildTemplateCode(tpl, mergedStyle, storyHtml, bgFxData) {
+    function buildTemplateCode(tpl, mergedStyle, storyHtml, bgFxData) {
         const fx = bgFxData || { linkTag: "", topCssRule: "" };
         const prefixLink = fx.linkTag ? `${fx.linkTag}\n` : "";
         const topRule = fx.topCssRule ? `${fx.topCssRule}\n` : "";
-        const leadHtml = tpl.prefixHtml || "";
+        const cLead = tpl.cPrefixHtml || "";
+        const bLead = tpl.bPrefixHtml || tpl.prefixHtml || "";
         const tailHtml = tpl.extraHtml || "";
+        const formattedStory = tpl.wrapBodyInH && storyHtml ? `<div h>${storyHtml}</div>` : storyHtml;
         return (
             `${prefixLink}<link rel="stylesheet" href="${tpl.css}">\n` +
             `<style>\n${topRule}${mergedStyle}\n</style>\n` +
-            `<div id="${tpl.outerId}"><div id="b">${leadHtml}${storyHtml}${tailHtml}</div></div>`
+            `<div id="${tpl.outerId}">${cLead}<div id="b">${bLead}${formattedStory}${tailHtml}</div></div>`
         );
     }
 
