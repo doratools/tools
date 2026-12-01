@@ -32,7 +32,7 @@
 #b h1,
 #b h2,
 #b h3 {
-    font-family: "Cinzel", serif;
+    font-family: "Cormorant Garamond", serif;
     letter-spacing: 4px;
     text-transform: uppercase;
     text-align: center;
@@ -41,7 +41,7 @@
 }
 
 #b p {
-    font-family: "EB Garamond", Georgia, serif;
+    font-family: "Inter", sans-serif;
     line-height: 1.85;
     width: 100%;
     margin: 0 0 10px
