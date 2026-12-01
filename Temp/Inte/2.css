@@ -1,0 +1,102 @@
+#c {
+    position: relative;
+    border-radius: 4px 12px 12px 4px;
+    background: linear-gradient(90deg, #e8dec5 0%, #f3ebd8 48%, #cbbba0 50%, #f3ebd8 52%, #e8dec5 100%);
+    box-shadow: 0 20px 45px #000a, inset 0 0 50px #8c6f4433;
+    min-height: 155px;
+    overflow: hidden;
+    isolation: isolate;
+    perspective: 1500px;
+    -webkit-tap-highlight-color: transparent
+}
+
+#b {
+    padding: 34px;
+    width: 100%;
+    height: 100%;
+    min-height: 155px;
+    box-sizing: border-box;
+    position: relative;
+    perspective: 1500px;
+    background-image: var(--bg);
+    background-position: var(--bgp, 50% 50%);
+    background-size: var(--bgs, cover);
+    background-repeat: no-repeat
+}
+
+#b  * {
+    position: relative;
+    z-index: 3
+}
+
+#b h1,
+#b h2,
+#b h3 {
+    font-family: "Cinzel", serif;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    text-align: center;
+    margin: 0 0 18px;
+    width: 100%
+}
+
+#b p {
+    font-family: "EB Garamond", Georgia, serif;
+    line-height: 1.85;
+    width: 100%;
+    margin: 0 0 10px
+}
+
+#c [d]{
+    color:#d4af37;
+}
+
+#c input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+    z-index: 10
+}
+
+#c [d] {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    background: linear-gradient(135deg, #3b2314, #24140b 70%, #160b05);
+    border: 2px solid #8a6635;
+    border-left: 14px solid #120904;
+    border-radius: 4px 12px 12px 4px;
+    transform-origin: left center;
+    transition: transform 1s cubic-bezier(.5, 0, .2, 1), opacity .6s .3s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: inset 0 0 40px #000c
+}
+
+#c [d] b {
+    letter-spacing: 4px;
+    font-size: 13px;
+    font-family: "Cinzel", serif
+}
+
+#c [d] i {
+    margin-top: 6px;
+    font-size: 12px
+}
+
+#c input:checked~[d] {
+    transform: rotateY(-150deg);
+    opacity: 0;
+    pointer-events: none
+}
+
+#c [e] {
+    font-size: 48px;
+    margin-bottom: 10px;
+    text-shadow: 0 0 15px #d4af3788
+}
+
+
