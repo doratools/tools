@@ -23,14 +23,12 @@
     background-repeat: no-repeat;
 }
 
-#b>* {
+#b * {
     position: relative;
     z-index: 3;
 }
 
-#b h1,
-#b h2,
-#b h3 {
+#b h1, #b h2, #b h3 {
     font-family: "Rajdhani", sans-serif;
     letter-spacing: 2.5px;
     margin: 0 0 12px;
