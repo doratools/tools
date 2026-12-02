@@ -6,7 +6,7 @@
     min-height: 155px;
     perspective: 1400px;
     isolation: isolate;
-    -webkit-tap-highlight-color: transparent
+    -webkit-tap-highlight-color: transparent;
 }
 
 #b {
@@ -18,17 +18,15 @@
     background-image: var(--bg);
     background-position: var(--bgp, 50% 50%);
     background-size: var(--bgs, cover);
-    background-repeat: no-repeat
+    background-repeat: no-repeat;
 }
 
 #b>* {
     position: relative;
-    z-index: 3
+    z-index: 3;
 }
 
-#b h1,
-#b h2,
-#b h3 {
+#b h1, #b h2, #b h3 {
     font-family: "Cinzel", serif;
     letter-spacing: 3px;
     text-transform: uppercase;
@@ -36,14 +34,14 @@
     margin: 0 0 16px;
     padding-bottom: 10px;
     border-bottom: 1px solid #d4af3744;
-    width: 100%
+    width: 100%;
 }
 
 #b p {
     font-family: "Cormorant Garamond", Georgia, serif;
     line-height: 1.8;
     width: 100%;
-    margin: 10px 0 0
+    margin: 10px 0 0;
 }
 
 #b input {
@@ -51,7 +49,7 @@
     inset: 0;
     opacity: 0;
     cursor: pointer;
-    z-index: 10
+    z-index: 10;
 }
 
 #b [i] {
@@ -60,7 +58,7 @@
     height: 100%;
     box-sizing: border-box;
     transition: transform .85s cubic-bezier(.4, 0, .2, 1);
-    transform-style: preserve-3d
+    transform-style: preserve-3d;
 }
 
 #b input:checked~[i] {
@@ -75,7 +73,7 @@
     padding: 32px;
     border-radius: 14px;
     backface-visibility: hidden;
-    background: radial-gradient(circle at 50% 30%, #2a1b4e, #110926 75%)
+    background: radial-gradient(circle at 50% 30%, #2a1b4e, #110926 75%);
 }
 
 #b [f] {
@@ -86,28 +84,28 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    text-align: center
+    text-align: center;
 }
 
 #b [f] [s] {
     font-size: 46px;
     color: #f3cf7a;
-    margin-bottom: 12px
+    margin-bottom: 12px;
 }
 
 #b [f] b {
     letter-spacing: 5px;
     color: #f3cf7a;
     font-size: 14px;
-    font-family: "Cinzel", serif
+    font-family: "Cinzel", serif;
 }
 
 #b [f] small {
     color: #b59ce0;
     margin-top: 8px;
-    font-family: "Inter", sans-serif
+    font-family: "Inter", sans-serif;
 }
 
 #b [k] {
-    transform: rotateY(180deg)
+    transform: rotateY(180deg);
 }
