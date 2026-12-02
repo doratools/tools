@@ -23,7 +23,7 @@
     background-repeat: no-repeat;
 }
 
-#b>* {
+#b * {
     position: relative;
     z-index: 3;
 }
