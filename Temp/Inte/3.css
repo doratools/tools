@@ -27,7 +27,7 @@
     background-size: var(--bgs, cover);
     background-repeat: no-repeat;
 }
-#b > * {
+#b * {
     position: relative;
     z-index: 3;
 }
