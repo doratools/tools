@@ -1,0 +1,87 @@
+#c {
+    position: relative;
+    border-radius: 4px;
+    background: #e6dfd3;
+    border: 1px solid #b5ab99;
+    box-shadow: 0 12px 35px #0008;
+    min-height: 155px;
+    overflow: hidden;
+    isolation: isolate;
+    -webkit-tap-highlight-color: transparent
+}
+
+#b {
+    padding: 28px;
+    width: 100%;
+    height: 100%;
+    min-height: 155px;
+    box-sizing: border-box;
+    position: relative;
+    background-image: var(--bg);
+    background-position: var(--bgp, 50% 50%);
+    background-size: var(--bgs, cover);
+    background-repeat: no-repeat
+}
+
+#b * {
+    position: relative;
+    z-index: 3;
+}
+
+#b h1, #b h2, #b h3 {
+    font-family: "Space Mono", monospace;
+    letter-spacing: 2px;
+    border-bottom: 2px solid #222;
+    padding-bottom: 6px;
+    margin: 0 0 16px;
+    font-weight: 700;
+    width: 100%;
+    text-align: left
+}
+
+#b p {
+    font-family: "Source Code Pro", monospace;
+    line-height: 1.8;
+    width: 100%;
+    margin: 10px 0 0
+}
+
+#b details summary::-webkit-details-marker {
+    display: none
+}
+
+#b summary {
+    list-style: none;
+    cursor: pointer;
+    display: inline-block;
+    padding: 6px 14px;
+    border: 3px solid #b91c1c;
+    color: #b91c1c;
+    font-family: "Space Mono", monospace;
+    font-weight: 900;
+    letter-spacing: 3px;
+    font-size: 12px;
+    transform: rotate(-2deg);
+    margin-bottom: 16px;
+    transition: .3s
+}
+
+#b details[open] summary {
+    border-color: #15803d;
+    color: #15803d;
+    transform: rotate(0deg)
+}
+
+#b [r] {
+    background: #1c1917;
+    color: transparent;
+    padding: 0 4px;
+    border-radius: 2px;
+    transition: .5s;
+    user-select: none
+}
+
+#b:has(details[open]) [r] {
+    background: #fef08a;
+    color: #991b1b
+}
