@@ -7,7 +7,7 @@
     min-height: 155px;
     overflow: hidden;
     isolation: isolate;
-    -webkit-tap-highlight-color: transparent
+    -webkit-tap-highlight-color: transparent;
 }
 
 #b {
@@ -20,12 +20,12 @@
     background-image: var(--bg);
     background-position: var(--bgp, 50% 50%);
     background-size: var(--bgs, cover);
-    background-repeat: no-repeat
+    background-repeat: no-repeat;
 }
 
 #b * {
     position: relative;
-    z-index: 3
+    z-index: 3;
 }
 
 #b h1, #b h2, #b h3 {
@@ -40,7 +40,7 @@
     font-family: "Lora", Georgia, serif;
     line-height: 1.85;
     width: 100%;
-    margin: 10px 0 0
+    margin: 10px 0 0;
 }
 
 #b input {
@@ -48,7 +48,7 @@
     inset: 0;
     opacity: 0;
     cursor: pointer;
-    z-index: 10
+    z-index: 10;
 }
 
 #b [s] {
@@ -59,13 +59,13 @@
     transition: all .7s ease;
     display: flex;
     align-items: center;
-    justify-content: center
+    justify-content: center;
 }
 
 #b input:checked~[s] {
     opacity: 0;
     transform: scaleY(0.1);
-    pointer-events: none
+    pointer-events: none;
 }
 
 #b [t] {
@@ -75,5 +75,5 @@
     color: #eab308;
     font-family: "Inter", sans-serif;
     font-size: 11px;
-    letter-spacing: 3px
+    letter-spacing: 3px;
 }
