@@ -65,7 +65,8 @@
 }
 
 #b [w] {
-    color:#f43f5e;
+    color:#f43f5e !important;
+    font-size: 11px !important;
 }
 
 #b input:checked~[w] {
