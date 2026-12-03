@@ -64,6 +64,10 @@
     opacity: 1;
 }
 
+#b [w] {
+    color:#f43f5e;
+}
+
 #b input:checked~[w] {
     color: #38bdf8;
 }
