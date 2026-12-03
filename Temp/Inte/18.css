@@ -70,5 +70,5 @@
 }
 
 #b input:checked~[w] {
-    color: #38bdf8;
+    color: #38bdf8 !important;
 }
