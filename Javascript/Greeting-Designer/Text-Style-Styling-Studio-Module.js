@@ -50,7 +50,7 @@
 
         const autoHeadingColor = computeHeadingComplementColor(tpl);
 
-        ["h1", "h2", "h3", "p"].forEach((tag) => {
+        ["h1", "h2", "h3", "p", "i", "b"].forEach((tag) => {
             if (!presentElements.includes(tag)) return;
             const sel = `#b ${tag}`;
             const base = getTemplateBaseForTag(tpl, tag);
@@ -337,7 +337,7 @@
             if (state.presentElements.length === 0) {
                 showCustomDialog({
                     title: "No Text Elements",
-                    message: "Your greeting text currently has no h1, h2, h3, or p elements to style.",
+                    message: "Your greeting text currently has no h1, h2, h3, p, i, or b elements to style.",
                     confirmText: "Got it",
                 });
                 return;
