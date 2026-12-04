@@ -18,9 +18,8 @@
             --dt-text-primary: #f1f5f9;
             --dt-text-secondary: #94a3b8;
             --dt-text-muted: #64748b;
-            --dt-anim-dur: 260ms;
+            --dt-anim-dur: 420ms;
             --dt-anim-ease: cubic-bezier(0.22, 1, 0.36, 1);
-            --dt-sidebar-progress: 0;
             --dt-header-height: 62px;
         }
 
@@ -30,6 +29,11 @@
             padding: 0;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
             -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Hidden input checkbox driving pure CSS sidebar open/close */
+        .dt-sidebar-toggle-input {
+            display: none;
         }
 
         /* Player sticks strictly to top, left, right with zero margin/padding */
@@ -94,6 +98,7 @@
             justify-content: center;
             cursor: pointer;
             flex-shrink: 0;
+            user-select: none;
             transition: border-color 160ms ease, background-color 160ms ease, transform 160ms ease;
             transform: translate3d(0, 0, 0);
         }
@@ -168,22 +173,19 @@
             display: none;
             position: fixed;
             inset: 0;
-            background: rgba(2, 4, 10, calc(0.42 * var(--dt-sidebar-progress)));
-            opacity: var(--dt-sidebar-progress);
+            background: rgba(2, 4, 10, 0.52);
+            opacity: 0;
             visibility: hidden;
             z-index: 90;
             pointer-events: none;
+            cursor: pointer;
+            transition: opacity var(--dt-anim-dur) var(--dt-anim-ease), visibility var(--dt-anim-dur) var(--dt-anim-ease);
             transform: translate3d(0, 0, 0);
             backface-visibility: hidden;
         }
 
         body.has-chrome .dt-sidebar-backdrop {
             display: block;
-        }
-
-        .dt-sidebar-backdrop.visible {
-            visibility: visible;
-            pointer-events: auto;
         }
 
         .dt-sidebar-drawer {
@@ -199,7 +201,8 @@
             z-index: 100;
             flex-direction: column;
             visibility: hidden;
-            transform: translate3d(calc((1 - var(--dt-sidebar-progress)) * -100%), 0, 0);
+            transform: translate3d(-100%, 0, 0);
+            transition: transform var(--dt-anim-dur) var(--dt-anim-ease), visibility var(--dt-anim-dur) var(--dt-anim-ease);
             backface-visibility: hidden;
         }
 
@@ -207,8 +210,15 @@
             display: flex;
         }
 
-        .dt-sidebar-drawer.visible {
+        body.has-chrome #dt-sidebar-toggle:checked ~ .dt-sidebar-backdrop {
+            opacity: 1;
             visibility: visible;
+            pointer-events: auto;
+        }
+
+        body.has-chrome #dt-sidebar-toggle:checked ~ .dt-sidebar-drawer {
+            visibility: visible;
+            transform: translate3d(0, 0, 0);
         }
 
         .dt-sidebar-header {
@@ -263,6 +273,7 @@
             align-items: center;
             justify-content: center;
             cursor: pointer;
+            user-select: none;
             transition: color 150ms ease, border-color 150ms ease, background-color 150ms ease, transform 150ms ease;
             transform: translate3d(0, 0, 0);
         }
@@ -897,16 +908,19 @@
 </head>
 <body>
 
+    <!-- PURE CSS SIDEBAR CHECKBOX (ONLY WHEN NO ?v= IN URL) -->
+    <input type="checkbox" id="dt-sidebar-toggle" class="dt-sidebar-toggle-input" aria-hidden="true" />
+
     <!-- LANDING-STYLE TOP BAR (Hidden when ?v= is present in address bar) -->
     <header class="dt-top-brand-bar" id="dtTopBar">
         <div class="dt-brand-left">
-            <button type="button" class="dt-menu-toggle-btn" id="dtOpenSidebarBtn" aria-label="Open Navigation Menu">
+            <label for="dt-sidebar-toggle" class="dt-menu-toggle-btn" id="dtOpenSidebarBtn" aria-label="Open Navigation Menu" title="Open Navigation Menu">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
                     <line x1="3" y1="6" x2="21" y2="6"></line>
                     <line x1="3" y1="12" x2="21" y2="12"></line>
                     <line x1="3" y1="18" x2="21" y2="18"></line>
                 </svg>
-            </button>
+            </label>
             <div class="dt-logo-frame">
                 <img src="https://cdn.jsdelivr.net/gh/doratools/tools@main/Assets/Logo.webp" alt="DoraTools Logo" decoding="async" />
             </div>
@@ -919,7 +933,7 @@
     </header>
 
     <!-- LANDING-STYLE SIDEBAR BACKDROP & DRAWER (Hidden when ?v= is present in address bar) -->
-    <div class="dt-sidebar-backdrop" id="dtSidebarBackdrop"></div>
+    <label for="dt-sidebar-toggle" class="dt-sidebar-backdrop" id="dtSidebarBackdrop" aria-label="Close Sidebar Backdrop"></label>
     <aside class="dt-sidebar-drawer" id="dtSidebarDrawer" aria-label="Module Navigation">
         <div class="dt-sidebar-header">
             <div class="dt-sidebar-brand">
@@ -928,7 +942,7 @@
                 </div>
                 <span class="dt-sidebar-title">DoraTools Navigation</span>
             </div>
-            <button type="button" class="dt-sidebar-close-btn" id="dtCloseSidebarBtn" aria-label="Close Sidebar">&times;</button>
+            <label for="dt-sidebar-toggle" class="dt-sidebar-close-btn" id="dtCloseSidebarBtn" aria-label="Close Sidebar" title="Close Sidebar">&times;</label>
         </div>
 
         <nav class="dt-sidebar-nav">
@@ -1102,7 +1116,7 @@
             document.body.classList.add('has-chrome');
         }
 
-        // Landing-style Header & Sidebar Controller
+        // Landing-style Header & Refresh Badge Controller (Sidebar open/close uses pure CSS #dt-sidebar-toggle)
         (function initLandingChrome() {
             if (!document.body.classList.contains('has-chrome')) return;
 
@@ -1124,84 +1138,23 @@
                         const measuredHz = Math.round((frames * 1000) / elapsed);
                         this.targetHz = measuredHz >= 82 ? 90 : 60;
                         this.frameInterval = 1000 / this.targetHz;
-                        document.documentElement.style.setProperty('--dt-anim-dur', this.targetHz === 90 ? '230ms' : '260ms');
+                        document.documentElement.style.setProperty('--dt-anim-dur', this.targetHz === 90 ? '280ms' : '340ms');
                         if (hzBadge) hzBadge.textContent = `${this.targetHz}Hz`;
                     };
                     requestAnimationFrame(sample);
-                },
-                animate(durationMs, onStep, onDone) {
-                    const start = performance.now();
-                    let lastTick = start;
-                    const loop = (now) => {
-                        const elapsedTotal = now - start;
-                        const delta = now - lastTick;
-                        if (delta >= this.frameInterval * 0.92 || elapsedTotal >= durationMs) {
-                            lastTick = now;
-                            const rawT = Math.min(1, elapsedTotal / durationMs);
-                            const eased = 1 - Math.pow(1 - rawT, 3);
-                            onStep(eased);
-                        }
-                        if (elapsedTotal < durationMs) {
-                            requestAnimationFrame(loop);
-                        } else if (onDone) {
-                            onDone();
-                        }
-                    };
-                    requestAnimationFrame(loop);
                 }
             };
             MotionEngine.detectDisplayHz();
 
-            const openBtn = document.getElementById('dtOpenSidebarBtn');
-            const closeBtn = document.getElementById('dtCloseSidebarBtn');
-            const drawer = document.getElementById('dtSidebarDrawer');
-            const backdrop = document.getElementById('dtSidebarBackdrop');
+            const sidebarToggle = document.getElementById('dt-sidebar-toggle');
             const navMusic = document.getElementById('dtNavMusic');
             const toastBanner = document.getElementById('dtToastBanner');
-
-            let sidebarProgress = 0;
-            let sidebarToken = 0;
-            let isSidebarOpen = false;
             let toastTimer = null;
 
-            function setSidebarVisual(p) {
-                sidebarProgress = Math.max(0, Math.min(1, p));
-                document.documentElement.style.setProperty('--dt-sidebar-progress', sidebarProgress.toFixed(3));
-                if (sidebarProgress > 0.001) {
-                    drawer.classList.add('visible');
-                    backdrop.classList.add('visible');
-                } else {
-                    drawer.classList.remove('visible');
-                    backdrop.classList.remove('visible');
+            function uncheckSidebar() {
+                if (sidebarToggle && sidebarToggle.checked) {
+                    sidebarToggle.checked = false;
                 }
-            }
-
-            function openSidebar() {
-                if (isSidebarOpen && sidebarProgress >= 0.999) return;
-                isSidebarOpen = true;
-                const token = ++sidebarToken;
-                const startP = sidebarProgress;
-                const duration = MotionEngine.targetHz === 90 ? 230 : 260;
-                MotionEngine.animate(duration, (eased) => {
-                    if (token !== sidebarToken) return;
-                    setSidebarVisual(startP + (1 - startP) * eased);
-                }, () => {
-                    if (token === sidebarToken) setSidebarVisual(1);
-                });
-            }
-
-            function closeSidebar() {
-                if (!isSidebarOpen && sidebarProgress <= 0.001) return;
-                isSidebarOpen = false;
-                const token = ++sidebarToken;
-                const startP = sidebarProgress;
-                const duration = MotionEngine.targetHz === 90 ? 210 : 240;
-                MotionEngine.animate(duration, (eased) => {
-                    if (token !== sidebarToken) return;
-                    setSidebarVisual(startP * (1 - eased));
-                }, () => {
-                    if (token === sidebarToken) setSidebarVisual(0);
-                });
             }
 
             function showToast(msg) {
@@ -1214,24 +1167,22 @@
                 }, 2500);
             }
 
-            openBtn.addEventListener('click', openSidebar);
-            closeBtn.addEventListener('click', closeSidebar);
-            backdrop.addEventListener('click', closeSidebar);
-
-            navMusic.addEventListener('click', (e) => {
-                e.preventDefault();
-                closeSidebar();
-            });
+            if (navMusic) {
+                navMusic.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    uncheckSidebar();
+                });
+            }
 
             document.addEventListener('keydown', (e) => {
-                if (e.key === 'Escape' && isSidebarOpen) closeSidebar();
+                if (e.key === 'Escape') uncheckSidebar();
             });
 
             document.querySelectorAll('#dtSidebarDrawer [data-soon]').forEach((el) => {
                 el.addEventListener('click', (e) => {
                     e.preventDefault();
                     const toolName = el.getAttribute('data-soon') || 'This module';
-                    closeSidebar();
+                    uncheckSidebar();
                     showToast(`${toolName} is currently under construction — coming soon!`);
                 });
             });
