@@ -44,8 +44,8 @@
         doc.close();
     }
 
-     function renderPreviewFrame(tpl, mergedStyle, storyHtml, bgFxHref) {
-        const { els, state } = GD;
+    function renderPreviewFrame(tpl, mergedStyle, storyHtml, bgFxHref) {
+        const { els, state, renderTemplateMarkup } = GD;
         let frameDoc = els.previewFrame.contentDocument;
         if (!frameDoc || !frameDoc.getElementById("mount")) {
             initPreviewIframe();
@@ -65,27 +65,20 @@
 
         inlineStyle.textContent = mergedStyle;
 
-        const cLead = tpl.cPrefixHtml || "";
-        const bLead = tpl.bPrefixHtml || tpl.prefixHtml || "";
-        const tailHtml = tpl.extraHtml || "";
-        const formattedStory = tpl.wrapBodyInH && storyHtml ? `<div h>${storyHtml}</div>` : storyHtml;
-        const bInnerHtml = `${bLead}${formattedStory}${tailHtml}`;
-        const fullCardHtml = `<div id="${tpl.outerId}">${cLead}<div id="b">${bInnerHtml}</div></div>`;
-
         if (state.lastRenderedTemplateId !== tpl.id) {
             extLink.setAttribute("href", tpl.css);
-            mount.innerHTML = fullCardHtml;
+            mount.innerHTML = renderTemplateMarkup(tpl, storyHtml);
             state.lastRenderedTemplateId = tpl.id;
         } else {
             const bEl = frameDoc.getElementById("b");
-            if (bEl && !cLead) {
-                bEl.innerHTML = bInnerHtml;
+            const wrappedStory = tpl.wrapStoryIn ? `<div ${tpl.wrapStoryIn}>${storyHtml}</div>` : storyHtml;
+            if (bEl && !tpl.bIsOuter) {
+                bEl.innerHTML = `${tpl.prefixHtml || ""}${wrappedStory}${tpl.extraHtml || ""}`;
             } else {
-                mount.innerHTML = fullCardHtml;
+                mount.innerHTML = renderTemplateMarkup(tpl, storyHtml);
             }
         }
     }
-
 
     function updatePreviewMeta(tpl) {
         GD.els.previewActiveName.textContent = `• ${tpl.name}`;
