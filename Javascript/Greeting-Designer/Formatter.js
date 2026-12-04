@@ -39,8 +39,12 @@
             }
         }
 
-        const ordered = ["h1", "h2", "h3", "p"].filter((t) => found.has(t));
-        return { html: htmlParts.join(""), presentElements: ordered };
+        const html = htmlParts.join("");
+        if (/<i>/.test(html)) found.add("i");
+        if (/<b>/.test(html)) found.add("b");
+
+        const ordered = ["h1", "h2", "h3", "p", "i", "b"].filter((t) => found.has(t));
+        return { html, presentElements: ordered };
     }
 
     GD.formatter = {
