@@ -615,21 +615,28 @@
         return GD.TEMPLATES.find((t) => t.id === state.selectedId) || GD.TEMPLATES[0];
     }
 
+    function renderTemplateMarkup(tpl, storyHtml) {
+        const outerId = tpl.outerId || "c";
+        const prefix = tpl.prefixHtml || "";
+        const extra = tpl.extraHtml || "";
+        const wrappedStory = tpl.wrapStoryIn ? `<div ${tpl.wrapStoryIn}>${storyHtml}</div>` : storyHtml;
+
+        if (tpl.bIsOuter) {
+            return `<div id="${outerId}">${prefix}<div id="b">${wrappedStory}${extra}</div></div>`;
+        }
+        return `<div id="${outerId}"><div id="b">${prefix}${wrappedStory}${extra}</div></div>`;
+    }
+
     function buildTemplateCode(tpl, mergedStyle, storyHtml, bgFxData) {
         const fx = bgFxData || { linkTag: "", topCssRule: "" };
         const prefixLink = fx.linkTag ? `${fx.linkTag}\n` : "";
         const topRule = fx.topCssRule ? `${fx.topCssRule}\n` : "";
-        const cLead = tpl.cPrefixHtml || "";
-        const bLead = tpl.bPrefixHtml || tpl.prefixHtml || "";
-        const tailHtml = tpl.extraHtml || "";
-        const formattedStory = tpl.wrapBodyInH && storyHtml ? `<div h>${storyHtml}</div>` : storyHtml;
         return (
             `${prefixLink}<link rel="stylesheet" href="${tpl.css}">\n` +
             `<style>\n${topRule}${mergedStyle}\n</style>\n` +
-            `<div id="${tpl.outerId}">${cLead}<div id="b">${bLead}${formattedStory}${tailHtml}</div></div>`
+            renderTemplateMarkup(tpl, storyHtml)
         );
     }
-
 
     function updateSliderVisual(slider) {
         const min = parseFloat(slider.min);
@@ -1034,6 +1041,7 @@
         computeHeadingComplementColor,
         getTemplateBaseForTag,
         getSelectedTemplate,
+        renderTemplateMarkup,
         buildTemplateCode,
         updateSliderVisual,
         updateLiveOutput,
