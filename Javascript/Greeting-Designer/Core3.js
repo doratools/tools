@@ -210,6 +210,8 @@
         h2: "h2 — Subheading (##)",
         h3: "h3 — Small Heading (###)",
         p: "p — Paragraph Text",
+        i: "i — Italic / Action Text (*)",
+        b: "b — Bold Text (**)",
     };
 
     function loadFavourites() {
@@ -233,7 +235,7 @@
         studioEnabled: false,
         textStylesEnabled: false,
         targetEl: "h1",
-        presentElements: ["h1", "h2", "h3", "p"],
+        presentElements: ["h1", "h2", "h3", "p", "i", "b"],
         elementStyles: {},
         bgFxEnabled: false,
         bgFxSelected: "",
@@ -600,7 +602,7 @@
         }
         if (!defaultColor) defaultColor = "#E2E8F0";
 
-        const defaultSizes = { h1: 34, h2: 23, h3: 17, p: 14 };
+        const defaultSizes = { h1: 34, h2: 23, h3: 17, p: 14, i: 14, b: 14 };
         const parsedSize = sizeProp ? parseFloat(sizeProp.val) : defaultSizes[tag];
 
         return {
@@ -860,7 +862,7 @@
     function selectTemplateById(id) {
         state.selectedId = id;
         const tpl = getSelectedTemplate();
-        ["h1", "h2", "h3", "p"].forEach((tag) => {
+        ["h1", "h2", "h3", "p", "i", "b"].forEach((tag) => {
             if (state.elementStyles[tag]) {
                 const base = getTemplateBaseForTag(tpl, tag);
                 if (!state.elementStyles[tag].colorChanged) {
