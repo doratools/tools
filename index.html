@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>DoraTools — Joyland Creator Studio</title>
     <link rel="icon" type="image/webp" href="https://cdn.jsdelivr.net/gh/doratools/tools@main/Assets/favicon.webp" />
     <style>
@@ -18,9 +18,10 @@
             --text-primary: #f1f5f9;
             --text-secondary: #94a3b8;
             --text-muted: #64748b;
-            --anim-dur: 420ms;
+            --anim-dur: 260ms;
             --anim-ease: cubic-bezier(0.22, 1, 0.36, 1);
-            --header-height: 60px;
+            --sidebar-progress: 0;
+            --header-height: 64px;
             --shell-max-w: 1200px;
             --gallery-card-max-w: 880px;
         }
@@ -34,7 +35,7 @@
         }
 
         html {
-            scroll-behavior: smooth;
+            scroll-behavior: auto;
             text-size-adjust: 100%;
             -webkit-text-size-adjust: 100%;
         }
@@ -43,22 +44,13 @@
             background-color: var(--bg-main);
             color: var(--text-primary);
             min-height: 100vh;
+            min-height: 100dvh;
             line-height: 1.5;
             overflow-x: hidden;
             -webkit-font-smoothing: antialiased;
         }
 
-        /* Pure CSS checkbox state toggle for sidebar */
-        .sidebar-checkbox {
-            position: fixed;
-            opacity: 0;
-            pointer-events: none;
-            width: 1px;
-            height: 1px;
-            margin: 0;
-        }
-
-        /* ================= FIXED 100%-WIDTH COMPACT HEADER (VERTICALLY CENTERED) ================= */
+        /* ================= FIXED 100%-WIDTH HEADER ================= */
         .top-brand-bar {
             position: fixed;
             top: 0;
@@ -69,7 +61,9 @@
             z-index: 60;
             background: rgba(5, 6, 10, 0.96);
             border-bottom: 1px solid var(--border-subtle);
-            padding: 0 14px;
+            padding-top: env(safe-area-inset-top, 0px);
+            padding-left: max(14px, env(safe-area-inset-left, 0px));
+            padding-right: max(14px, env(safe-area-inset-right, 0px));
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -87,8 +81,8 @@
         }
 
         .menu-toggle-btn {
-            width: 38px;
-            height: 38px;
+            width: 40px;
+            height: 40px;
             border-radius: 10px;
             background: var(--bg-panel);
             border: 1px solid var(--border-subtle);
@@ -98,8 +92,7 @@
             justify-content: center;
             cursor: pointer;
             flex-shrink: 0;
-            user-select: none;
-            transition: border-color 180ms ease, background-color 180ms ease, transform 180ms ease;
+            transition: border-color 160ms ease, background-color 160ms ease, transform 160ms ease;
             transform: translate3d(0, 0, 0);
             backface-visibility: hidden;
         }
@@ -114,8 +107,8 @@
         }
 
         .logo-frame {
-            width: 38px;
-            height: 40px;
+            width: 40px;
+            height: 44px;
             border-radius: 10px;
             background: var(--bg-panel-elevated);
             border: 1px solid rgba(226, 210, 255, 0.22);
@@ -138,25 +131,22 @@
         .brand-text-wrap {
             display: flex;
             flex-direction: column;
-            justify-content: center;
             min-width: 0;
         }
 
         .brand-name {
-            font-size: 1.12rem;
+            font-size: 1.15rem;
             font-weight: 800;
             letter-spacing: 0.2px;
             background: linear-gradient(135deg, #ffffff 15%, var(--accent-lavender) 55%, var(--accent-cyan) 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            line-height: 1.15;
+            line-height: 1.2;
             white-space: nowrap;
         }
 
         .brand-sub {
             font-size: 11px;
-            line-height: 1.2;
-            margin-top: 2px;
             color: var(--text-secondary);
             white-space: nowrap;
             overflow: hidden;
@@ -182,7 +172,7 @@
             text-decoration: none;
             font-size: 12px;
             font-weight: 700;
-            transition: background-color 180ms ease, border-color 180ms ease, transform 180ms ease;
+            transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
             transform: translate3d(0, 0, 0);
         }
 
@@ -201,26 +191,25 @@
             border: 1px solid rgba(56, 189, 248, 0.28);
             padding: 4px 10px;
             border-radius: 999px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            line-height: 1;
             flex-shrink: 0;
             letter-spacing: 0.3px;
         }
 
-        /* ================= SLIDE-OUT SIDEBAR (PURE CSS :checked) ================= */
+        /* ================= SLIDE-OUT SIDEBAR ================= */
         .sidebar-backdrop {
             position: fixed;
             inset: 0;
-            background: transparent;
+            background: rgba(2, 4, 10, calc(0.42 * var(--sidebar-progress)));
+            opacity: var(--sidebar-progress);
             visibility: hidden;
             z-index: 90;
             pointer-events: none;
-            cursor: default;
+            transform: translate3d(0, 0, 0);
+            backface-visibility: hidden;
+            contain: strict;
         }
 
-        #sidebar-state:checked ~ .sidebar-backdrop {
+        .sidebar-backdrop.visible {
             visibility: visible;
             pointer-events: auto;
         }
@@ -237,17 +226,17 @@
             z-index: 100;
             display: flex;
             flex-direction: column;
+            padding-top: env(safe-area-inset-top, 0px);
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+            padding-left: env(safe-area-inset-left, 0px);
             visibility: hidden;
-            transform: translate3d(-100%, 0, 0);
-            transition: transform var(--anim-dur) var(--anim-ease), visibility 0s linear var(--anim-dur);
+            transform: translate3d(calc((1 - var(--sidebar-progress)) * -100%), 0, 0);
             backface-visibility: hidden;
             contain: layout style paint;
         }
 
-        #sidebar-state:checked ~ .sidebar-drawer {
+        .sidebar-drawer.visible {
             visibility: visible;
-            transform: translate3d(0, 0, 0);
-            transition: transform var(--anim-dur) var(--anim-ease), visibility 0s linear 0s;
         }
 
         .sidebar-header {
@@ -308,7 +297,6 @@
             justify-content: center;
             cursor: pointer;
             flex-shrink: 0;
-            user-select: none;
             transition: color 150ms ease, border-color 150ms ease, background-color 150ms ease, transform 150ms ease;
             transform: translate3d(0, 0, 0);
         }
@@ -355,7 +343,7 @@
             border: 1px solid transparent;
             font-size: 13.5px;
             font-weight: 600;
-            transition: background-color 180ms ease, border-color 180ms ease, transform 180ms ease;
+            transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
             transform: translate3d(0, 0, 0);
             backface-visibility: hidden;
         }
@@ -363,7 +351,7 @@
         .nav-item:hover {
             background: var(--bg-panel);
             border-color: var(--border-subtle);
-            transform: translate3d(4px, 0, 0);
+            transform: translate3d(3px, 0, 0);
         }
 
         .nav-item.active {
@@ -437,7 +425,10 @@
             width: 100%;
             max-width: var(--shell-max-w);
             margin: 0 auto;
-            padding: calc(var(--header-height) + 18px) 14px 48px;
+            padding-top: calc(var(--header-height) + env(safe-area-inset-top, 0px) + 20px);
+            padding-bottom: calc(48px + env(safe-area-inset-bottom, 0px));
+            padding-left: max(14px, env(safe-area-inset-left, 0px));
+            padding-right: max(14px, env(safe-area-inset-right, 0px));
             display: flex;
             flex-direction: column;
             gap: 22px;
@@ -523,7 +514,7 @@
             font-weight: 700;
         }
 
-        /* ================= STRICTLY VERTICAL GALLERY MODULES (NOTICEABLE ANIMATIONS) ================= */
+        /* ================= STRICTLY VERTICAL GALLERY MODULES ================= */
         .gallery-wrapper {
             width: 100%;
             max-width: var(--gallery-card-max-w);
@@ -566,17 +557,6 @@
             gap: 20px;
         }
 
-        @keyframes cardEntrance {
-            0% {
-                opacity: 0;
-                transform: translate3d(0, 26px, 0) scale(0.96);
-            }
-            100% {
-                opacity: 1;
-                transform: translate3d(0, 0, 0) scale(1);
-            }
-        }
-
         .module-card {
             position: relative;
             display: flex;
@@ -594,27 +574,20 @@
             color: #ffffff;
             background-color: var(--bg-panel);
             border: 1px solid var(--border-subtle);
-            opacity: 0;
-            animation: cardEntrance 460ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-            transition: transform 440ms cubic-bezier(0.22, 1, 0.36, 1),
-                        border-color 280ms ease;
+            transition: transform var(--anim-dur) var(--anim-ease),
+                        border-color var(--anim-dur) var(--anim-ease);
             transform: translate3d(0, 0, 0);
             backface-visibility: hidden;
             contain: layout style paint;
         }
 
-        .module-card:nth-child(1) { animation-delay: 80ms; }
-        .module-card:nth-child(2) { animation-delay: 190ms; }
-        .module-card:nth-child(3) { animation-delay: 300ms; }
-
         .module-card:hover {
-            transform: translate3d(0, -6px, 0) scale(1.012);
+            transform: translate3d(0, -3px, 0);
             border-color: var(--border-accent);
         }
 
         .module-card:active {
-            transform: translate3d(0, -1px, 0) scale(0.985);
-            transition-duration: 130ms;
+            transform: translate3d(0, -1px, 0) scale(0.995);
         }
 
         .module-bg {
@@ -623,15 +596,14 @@
             background-size: cover;
             background-position: center;
             background-repeat: no-repeat;
-            transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+            transition: transform calc(var(--anim-dur) * 1.35) var(--anim-ease);
             transform: translate3d(0, 0, 0) scale(1);
             backface-visibility: hidden;
             z-index: 0;
         }
 
-        .module-card:hover .module-bg,
-        .module-card:active .module-bg {
-            transform: translate3d(0, 0, 0) scale(1.07);
+        .module-card:hover .module-bg {
+            transform: translate3d(0, 0, 0) scale(1.03);
         }
 
         .module-scrim {
@@ -661,7 +633,7 @@
         }
 
         .module-card.coming-soon:hover {
-            border-color: rgba(167, 139, 250, 0.5);
+            border-color: rgba(167, 139, 250, 0.42);
         }
 
         .coming-soon-ribbon {
@@ -679,7 +651,6 @@
             padding: 3px 10px;
             border-radius: 999px;
             transform: translate3d(0, 0, 0);
-            transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .live-ribbon {
@@ -700,12 +671,6 @@
             align-items: center;
             gap: 5px;
             transform: translate3d(0, 0, 0);
-            transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
-        }
-
-        .module-card:hover .live-ribbon,
-        .module-card:hover .coming-soon-ribbon {
-            transform: translate3d(3px, 0, 0);
         }
 
         .live-dot {
@@ -722,12 +687,6 @@
             display: flex;
             flex-direction: column;
             gap: 3px;
-            transform: translate3d(0, 0, 0);
-            transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1);
-        }
-
-        .module-card:hover .module-content {
-            transform: translate3d(0, -3px, 0);
         }
 
         .module-title-row {
@@ -754,13 +713,6 @@
             color: var(--accent-cyan);
             white-space: nowrap;
             flex-shrink: 0;
-            display: inline-block;
-            transform: translate3d(0, 0, 0);
-            transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
-        }
-
-        .module-card:hover .module-arrow {
-            transform: translate3d(4px, 0, 0);
         }
 
         .module-card.coming-soon .module-arrow {
@@ -836,7 +788,7 @@
             font-weight: 700;
             color: #05060a;
             background: linear-gradient(135deg, var(--accent-lavender), var(--accent-cyan));
-            transition: transform 180ms ease, filter 180ms ease;
+            transition: transform 160ms ease, filter 160ms ease;
             transform: translate3d(0, 0, 0);
             backface-visibility: hidden;
             white-space: nowrap;
@@ -851,6 +803,33 @@
             transform: translate3d(0, 0, 0) scale(0.97);
         }
 
+        /* Custom Toast for Coming Soon Clicks */
+        .toast-banner {
+            position: fixed;
+            bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+            left: 50%;
+            transform: translate3d(-50%, 24px, 0);
+            background: #13192b;
+            border: 1px solid var(--border-accent);
+            color: var(--text-primary);
+            padding: 10px 16px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            z-index: 120;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity var(--anim-dur) var(--anim-ease), transform var(--anim-dur) var(--anim-ease);
+            backface-visibility: hidden;
+            max-width: 92vw;
+            text-align: center;
+        }
+
+        .toast-banner.show {
+            opacity: 1;
+            transform: translate3d(-50%, 0, 0);
+        }
+
         /* =========================================================================
            DEVICE-TAILORED RESPONSIVE BREAKPOINTS
            ========================================================================= */
@@ -858,10 +837,11 @@
         /* 1. Ultra-Compact Phones (<= 359px, e.g. 320px screens) */
         @media (max-width: 359px) {
             :root {
-                --header-height: 54px;
+                --header-height: 58px;
             }
             .top-brand-bar {
-                padding: 0 10px;
+                padding-left: 10px;
+                padding-right: 10px;
                 gap: 8px;
             }
             .brand-left {
@@ -873,7 +853,7 @@
             }
             .logo-frame {
                 width: 34px;
-                height: 36px;
+                height: 38px;
             }
             .brand-name {
                 font-size: 0.98rem;
@@ -886,7 +866,8 @@
                 padding: 3px 7px;
             }
             .app-shell {
-                padding: calc(var(--header-height) + 14px) 10px 44px;
+                padding-left: 10px;
+                padding-right: 10px;
                 gap: 16px;
             }
             .purpose-panel {
@@ -929,13 +910,14 @@
         /* 2. Standard & Tall Phones (360px – 480px, e.g. 20:9 Android & iPhone) */
         @media (min-width: 360px) and (max-width: 480px) {
             :root {
-                --header-height: 58px;
+                --header-height: 62px;
             }
             .top-brand-bar {
-                padding: 0 12px;
+                padding-left: 12px;
+                padding-right: 12px;
             }
             .brand-name {
-                font-size: 1.06rem;
+                font-size: 1.08rem;
             }
             .purpose-panel {
                 padding: 17px 15px;
@@ -967,10 +949,11 @@
         /* 3. Large Phones & Phablets (481px – 639px) */
         @media (min-width: 481px) and (max-width: 639px) {
             :root {
-                --header-height: 60px;
+                --header-height: 64px;
             }
             .app-shell {
-                padding: calc(var(--header-height) + 18px) 18px 48px;
+                padding-left: 18px;
+                padding-right: 18px;
             }
             .purpose-panel {
                 padding: 20px 18px;
@@ -992,11 +975,12 @@
         /* 4. Tablets & Small Foldables (640px – 1023px) */
         @media (min-width: 640px) and (max-width: 1023px) {
             :root {
-                --header-height: 62px;
+                --header-height: 68px;
                 --gallery-card-max-w: 760px;
             }
             .top-brand-bar {
-                padding: 0 22px;
+                padding-left: 22px;
+                padding-right: 22px;
             }
             .header-profile-quick {
                 display: inline-flex;
@@ -1005,7 +989,8 @@
                 width: 310px;
             }
             .app-shell {
-                padding: calc(var(--header-height) + 22px) 22px 54px;
+                padding-left: 22px;
+                padding-right: 22px;
                 gap: 26px;
             }
             .purpose-panel {
@@ -1053,18 +1038,19 @@
         /* 5. Laptops & Desktops (1024px – 1439px, Max Shell 1200px) */
         @media (min-width: 1024px) {
             :root {
-                --header-height: 64px;
+                --header-height: 72px;
                 --shell-max-w: 1200px;
                 --gallery-card-max-w: 880px;
             }
             .top-brand-bar {
-                padding: 0 32px;
+                padding-left: 32px;
+                padding-right: 32px;
             }
             .brand-name {
-                font-size: 1.2rem;
+                font-size: 1.25rem;
             }
             .brand-sub {
-                font-size: 11.5px;
+                font-size: 12px;
             }
             .header-profile-quick {
                 display: inline-flex;
@@ -1073,7 +1059,8 @@
                 width: 320px;
             }
             .app-shell {
-                padding: calc(var(--header-height) + 24px) 28px 60px;
+                padding-left: 28px;
+                padding-right: 28px;
                 gap: 28px;
             }
             .purpose-panel {
@@ -1141,7 +1128,8 @@
                 --gallery-card-max-w: 920px;
             }
             .top-brand-bar {
-                padding: 0 48px;
+                padding-left: 48px;
+                padding-right: 48px;
             }
             .module-card {
                 max-height: 518px;
@@ -1151,7 +1139,7 @@
         /* 7. Landscape Phones & Short Viewports (max-height: 500px) */
         @media (max-height: 500px) and (orientation: landscape) {
             :root {
-                --header-height: 52px;
+                --header-height: 54px;
             }
             .logo-frame {
                 width: 34px;
@@ -1178,19 +1166,16 @@
 </head>
 <body>
 
-    <!-- PURE CSS CHECKBOX INPUT FOR SIDEBAR STATE -->
-    <input type="checkbox" id="sidebar-state" class="sidebar-checkbox" aria-hidden="true" />
-
-    <!-- FIXED 100%-WIDTH COMPACT HEADER -->
+    <!-- FIXED 100%-WIDTH TOP BAR -->
     <header class="top-brand-bar" id="top">
         <div class="brand-left">
-            <label for="sidebar-state" class="menu-toggle-btn" role="button" tabindex="0" aria-label="Open Navigation Menu">
+            <button type="button" class="menu-toggle-btn" id="openSidebarBtn" aria-label="Open Navigation Menu">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
                     <line x1="3" y1="6" x2="21" y2="6"></line>
                     <line x1="3" y1="12" x2="21" y2="12"></line>
                     <line x1="3" y1="18" x2="21" y2="18"></line>
                 </svg>
-            </label>
+            </button>
             <div class="logo-frame">
                 <img src="https://cdn.jsdelivr.net/gh/doratools/tools@main/Assets/Logo.webp" alt="DoraTools Logo" decoding="async" />
             </div>
@@ -1208,9 +1193,9 @@
         </div>
     </header>
 
-    <!-- SIDEBAR CLICK-OUTSIDE LABEL BACKDROP & DRAWER -->
-    <label for="sidebar-state" class="sidebar-backdrop" aria-hidden="true"></label>
-    <aside class="sidebar-drawer" aria-label="Module Navigation">
+    <!-- SIDEBAR BACKDROP & DRAWER -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    <aside class="sidebar-drawer" id="sidebarDrawer" aria-label="Module Navigation">
         <div class="sidebar-header">
             <div class="sidebar-brand">
                 <div class="sidebar-logo-box">
@@ -1218,7 +1203,7 @@
                 </div>
                 <span class="sidebar-title">DoraTools Navigation</span>
             </div>
-            <label for="sidebar-state" class="sidebar-close-btn" role="button" tabindex="0" aria-label="Close Sidebar">&times;</label>
+            <button type="button" class="sidebar-close-btn" id="closeSidebarBtn" aria-label="Close Sidebar">&times;</button>
         </div>
 
         <nav class="sidebar-nav">
@@ -1232,11 +1217,11 @@
                 <span>Dora's Music Player</span>
                 <span class="nav-badge live">Live</span>
             </a>
-            <a href="./Greeting-Designer.html" class="nav-item is-soon">
+            <a href="./Greeting-Designer.html" class="nav-item is-soon" data-soon="Greeting Designer">
                 <span>Greeting Designer</span>
                 <span class="nav-badge soon">Soon</span>
             </a>
-            <a href="./UI-Redesigner.html" class="nav-item is-soon">
+            <a href="./UI-Redesigner.html" class="nav-item is-soon" data-soon="Joyland UI Redesigner">
                 <span>UI Redesigner</span>
                 <span class="nav-badge soon">Soon</span>
             </a>
@@ -1298,7 +1283,7 @@
                 </a>
 
                 <!-- 2. GREETING DESIGNER (GREYED OUT + COMING SOON) -->
-                <a href="./Greeting-Designer.html" class="module-card coming-soon">
+                <a href="./Greeting-Designer.html" class="module-card coming-soon" data-soon="Greeting Designer">
                     <div class="module-bg" style="background-image: url('https://cdn.jsdelivr.net/gh/doratools/tools@main/Assets/Greeting-Designer.webp'), linear-gradient(135deg, #271f3d, #0f1320);"></div>
                     <div class="module-scrim"></div>
                     <span class="coming-soon-ribbon">Coming Soon</span>
@@ -1314,7 +1299,7 @@
                 </a>
 
                 <!-- 3. UI REDESIGNER (GREYED OUT + COMING SOON) -->
-                <a href="./UI-Redesigner.html" class="module-card coming-soon">
+                <a href="./UI-Redesigner.html" class="module-card coming-soon" data-soon="Joyland UI Redesigner">
                     <div class="module-bg" style="background-image: url('https://cdn.jsdelivr.net/gh/doratools/tools@main/Assets/UI-Redesigner.webp'), radial-gradient(circle at 75% 30%, rgba(56, 189, 248, 0.35), transparent 55%), linear-gradient(135deg, #102a4d, #0f1320);"></div>
                     <div class="module-scrim"></div>
                     <span class="coming-soon-ribbon">Coming Soon</span>
@@ -1349,30 +1334,179 @@
 
     </main>
 
+    <!-- STATUS TOAST -->
+    <div class="toast-banner" id="toastBanner" role="status" aria-live="polite"></div>
+
     <script>
         (function () {
             "use strict";
 
-            // Refresh-rate readout (min 60Hz, max 90Hz) without any JS sidebar control
+            // =========================================================================
+            // 1. ADAPTIVE REFRESH-RATE ENGINE (Minimum 60Hz, Maximum 90Hz)
+            // =========================================================================
             const hzBadge = document.getElementById("hzBadge");
-            let frames = 0;
-            let startTime = null;
+            const MotionEngine = {
+                targetHz: 60,
+                frameInterval: 1000 / 60,
 
-            function sampleHz(now) {
-                if (startTime === null) startTime = now;
-                frames++;
-                const elapsed = now - startTime;
-                if (elapsed < 360) {
-                    requestAnimationFrame(sampleHz);
-                    return;
+                detectDisplayHz() {
+                    let frames = 0;
+                    let startTime = null;
+
+                    const sample = (now) => {
+                        if (startTime === null) startTime = now;
+                        frames++;
+                        const elapsed = now - startTime;
+
+                        if (elapsed < 360) {
+                            requestAnimationFrame(sample);
+                            return;
+                        }
+
+                        const measuredHz = Math.round((frames * 1000) / elapsed);
+                        this.targetHz = measuredHz >= 82 ? 90 : 60;
+                        this.frameInterval = 1000 / this.targetHz;
+
+                        const dur = this.targetHz === 90 ? "230ms" : "260ms";
+                        document.documentElement.style.setProperty("--anim-dur", dur);
+
+                        if (hzBadge) {
+                            hzBadge.textContent = `${this.targetHz}Hz`;
+                        }
+                    };
+
+                    requestAnimationFrame(sample);
+                },
+
+                animate(durationMs, onStep, onDone) {
+                    const start = performance.now();
+                    let lastTick = start;
+
+                    const loop = (now) => {
+                        const elapsedTotal = now - start;
+                        const delta = now - lastTick;
+
+                        if (delta >= this.frameInterval * 0.92 || elapsedTotal >= durationMs) {
+                            lastTick = now;
+                            const rawT = Math.min(1, elapsedTotal / durationMs);
+                            const eased = 1 - Math.pow(1 - rawT, 3);
+                            onStep(eased);
+                        }
+
+                        if (elapsedTotal < durationMs) {
+                            requestAnimationFrame(loop);
+                        } else if (onDone) {
+                            onDone();
+                        }
+                    };
+
+                    requestAnimationFrame(loop);
                 }
-                const measuredHz = Math.round((frames * 1000) / elapsed);
-                const hz = measuredHz >= 82 ? 90 : 60;
-                document.documentElement.style.setProperty("--anim-dur", hz === 90 ? "390ms" : "430ms");
-                if (hzBadge) hzBadge.textContent = `${hz}Hz`;
+            };
+
+            MotionEngine.detectDisplayHz();
+
+            // =========================================================================
+            // 2. SMOOTH SIDEBAR DRAWER CONTROLS (60Hz–90Hz Paced, Light Backdrop)
+            // =========================================================================
+            const openSidebarBtn = document.getElementById("openSidebarBtn");
+            const closeSidebarBtn = document.getElementById("closeSidebarBtn");
+            const sidebarDrawer = document.getElementById("sidebarDrawer");
+            const sidebarBackdrop = document.getElementById("sidebarBackdrop");
+            const navHome = document.getElementById("navHome");
+
+            let sidebarProgress = 0;
+            let sidebarAnimToken = 0;
+            let isSidebarOpen = false;
+
+            function setSidebarVisual(p) {
+                sidebarProgress = Math.max(0, Math.min(1, p));
+                document.documentElement.style.setProperty("--sidebar-progress", sidebarProgress.toFixed(3));
+                if (sidebarProgress > 0.001) {
+                    sidebarDrawer.classList.add("visible");
+                    sidebarBackdrop.classList.add("visible");
+                } else {
+                    sidebarDrawer.classList.remove("visible");
+                    sidebarBackdrop.classList.remove("visible");
+                }
             }
 
-            requestAnimationFrame(sampleHz);
+            function openSidebar() {
+                if (isSidebarOpen && sidebarProgress >= 0.999) return;
+                isSidebarOpen = true;
+                const token = ++sidebarAnimToken;
+                const startP = sidebarProgress;
+                const duration = MotionEngine.targetHz === 90 ? 230 : 260;
+
+                MotionEngine.animate(duration, (eased) => {
+                    if (token !== sidebarAnimToken) return;
+                    setSidebarVisual(startP + (1 - startP) * eased);
+                }, () => {
+                    if (token === sidebarAnimToken) setSidebarVisual(1);
+                });
+            }
+
+            function closeSidebar() {
+                if (!isSidebarOpen && sidebarProgress <= 0.001) return;
+                isSidebarOpen = false;
+                const token = ++sidebarAnimToken;
+                const startP = sidebarProgress;
+                const duration = MotionEngine.targetHz === 90 ? 210 : 240;
+
+                MotionEngine.animate(duration, (eased) => {
+                    if (token !== sidebarAnimToken) return;
+                    setSidebarVisual(startP * (1 - eased));
+                }, () => {
+                    if (token === sidebarAnimToken) {
+                        setSidebarVisual(0);
+                    }
+                });
+            }
+
+            openSidebarBtn.addEventListener("click", openSidebar);
+            closeSidebarBtn.addEventListener("click", closeSidebar);
+            sidebarBackdrop.addEventListener("click", closeSidebar);
+
+            navHome.addEventListener("click", (e) => {
+                e.preventDefault();
+                closeSidebar();
+                const startY = window.scrollY;
+                if (startY > 0) {
+                    MotionEngine.animate(260, (t) => {
+                        window.scrollTo(0, startY * (1 - t));
+                    });
+                }
+            });
+
+            document.addEventListener("keydown", (e) => {
+                if (e.key === "Escape" && isSidebarOpen) {
+                    closeSidebar();
+                }
+            });
+
+            // =========================================================================
+            // 3. COMING SOON TOAST NOTIFICATION
+            // =========================================================================
+            const toastBanner = document.getElementById("toastBanner");
+            let toastTimer = null;
+
+            function showToast(msg) {
+                toastBanner.textContent = msg;
+                toastBanner.classList.add("show");
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    toastBanner.classList.remove("show");
+                }, 2500);
+            }
+
+            document.querySelectorAll("[data-soon]").forEach((el) => {
+                el.addEventListener("click", (e) => {
+                    e.preventDefault();
+                    const toolName = el.getAttribute("data-soon") || "This module";
+                    closeSidebar();
+                    showToast(`${toolName} is currently under construction — coming soon!`);
+                });
+            });
         })();
     </script>
 </body>
