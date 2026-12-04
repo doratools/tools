@@ -2,7 +2,26 @@
    DORATOOLS SHARED HEADER & SIDEBAR STYLESHEET (PURE CSS CHECKBOX TOGGLE)
    ========================================================================= */
 
-
+:root {
+            --bg-main: #05060a;
+            --bg-panel: #0f1320;
+            --bg-panel-elevated: #141a2b;
+            --border-subtle: rgba(148, 163, 184, 0.14);
+            --border-accent: rgba(56, 189, 248, 0.38);
+            --accent-cyan: #38bdf8;
+            --accent-violet: #a78bfa;
+            --accent-lavender: #e2d2ff;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --anim-dur: 340ms;
+            --anim-ease: cubic-bezier(0.22, 1, 0.36, 1);
+            --header-height: 60px;
+            --anim-dur: 420ms;
+            --anim-ease: cubic-bezier(0.22, 1, 0.36, 1);
+            --shell-max-w: 1200px;
+            --gallery-card-max-w: 880px;
+}
 /* Hidden checkbox driving pure CSS open/close state */
 .sidebar-toggle-input {
     position: fixed;
