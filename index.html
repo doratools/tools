@@ -2,10 +2,16 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>DoraTools — Joyland Creator Studio</title>
     <link rel="icon" type="image/webp" href="https://cdn.jsdelivr.net/gh/doratools/tools@main/Assets/favicon.webp" />
+    <!-- Separate Header & Sidebar Stylesheet -->
+    <link rel="stylesheet" href="./header-sidebar.css" />
     <style>
+        /* =========================================================================
+           DORATOOLS LANDING PAGE STYLESHEET (MAIN CONTENT & GALLERY)
+           ========================================================================= */
+
         :root {
             --bg-main: #05060a;
             --bg-panel: #0f1320;
@@ -18,10 +24,11 @@
             --text-primary: #f1f5f9;
             --text-secondary: #94a3b8;
             --text-muted: #64748b;
-            --anim-dur: 260ms;
+            --anim-dur: 340ms;
             --anim-ease: cubic-bezier(0.22, 1, 0.36, 1);
-            --sidebar-progress: 0;
-            --header-height: 64px;
+            --header-height: 60px;
+            --anim-dur: 420ms;
+            --anim-ease: cubic-bezier(0.22, 1, 0.36, 1);
             --shell-max-w: 1200px;
             --gallery-card-max-w: 880px;
         }
@@ -44,380 +51,9 @@
             background-color: var(--bg-main);
             color: var(--text-primary);
             min-height: 100vh;
-            min-height: 100dvh;
             line-height: 1.5;
             overflow-x: hidden;
             -webkit-font-smoothing: antialiased;
-        }
-
-        /* ================= FIXED 100%-WIDTH HEADER ================= */
-        .top-brand-bar {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            width: 100%;
-            height: var(--header-height);
-            z-index: 60;
-            background: rgba(5, 6, 10, 0.96);
-            border-bottom: 1px solid var(--border-subtle);
-            padding-top: env(safe-area-inset-top, 0px);
-            padding-left: max(14px, env(safe-area-inset-left, 0px));
-            padding-right: max(14px, env(safe-area-inset-right, 0px));
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            transform: translate3d(0, 0, 0);
-            backface-visibility: hidden;
-        }
-
-        .brand-left {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            min-width: 0;
-            flex: 1 1 auto;
-        }
-
-        .menu-toggle-btn {
-            width: 40px;
-            height: 40px;
-            border-radius: 10px;
-            background: var(--bg-panel);
-            border: 1px solid var(--border-subtle);
-            color: var(--text-primary);
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            flex-shrink: 0;
-            transition: border-color 160ms ease, background-color 160ms ease, transform 160ms ease;
-            transform: translate3d(0, 0, 0);
-            backface-visibility: hidden;
-        }
-
-        .menu-toggle-btn:hover {
-            border-color: var(--accent-cyan);
-            background: var(--bg-panel-elevated);
-        }
-
-        .menu-toggle-btn:active {
-            transform: translate3d(0, 0, 0) scale(0.95);
-        }
-
-        .logo-frame {
-            width: 40px;
-            height: 44px;
-            border-radius: 10px;
-            background: var(--bg-panel-elevated);
-            border: 1px solid rgba(226, 210, 255, 0.22);
-            padding: 3px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-            overflow: hidden;
-        }
-
-        .logo-frame img {
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-            display: block;
-            transform: translate3d(0, 0, 0);
-        }
-
-        .brand-text-wrap {
-            display: flex;
-            flex-direction: column;
-            min-width: 0;
-        }
-
-        .brand-name {
-            font-size: 1.15rem;
-            font-weight: 800;
-            letter-spacing: 0.2px;
-            background: linear-gradient(135deg, #ffffff 15%, var(--accent-lavender) 55%, var(--accent-cyan) 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            line-height: 1.2;
-            white-space: nowrap;
-        }
-
-        .brand-sub {
-            font-size: 11px;
-            color: var(--text-secondary);
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .header-right {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            flex-shrink: 0;
-        }
-
-        .header-profile-quick {
-            display: none;
-            align-items: center;
-            gap: 6px;
-            padding: 6px 12px;
-            border-radius: 999px;
-            background: rgba(167, 139, 250, 0.12);
-            border: 1px solid rgba(167, 139, 250, 0.3);
-            color: var(--accent-lavender);
-            text-decoration: none;
-            font-size: 12px;
-            font-weight: 700;
-            transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
-            transform: translate3d(0, 0, 0);
-        }
-
-        .header-profile-quick:hover {
-            background: rgba(167, 139, 250, 0.2);
-            border-color: rgba(167, 139, 250, 0.52);
-            transform: translate3d(0, -1px, 0);
-        }
-
-        .hz-pill {
-            font-size: 10.5px;
-            font-weight: 700;
-            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-            color: var(--accent-cyan);
-            background: rgba(56, 189, 248, 0.1);
-            border: 1px solid rgba(56, 189, 248, 0.28);
-            padding: 4px 10px;
-            border-radius: 999px;
-            flex-shrink: 0;
-            letter-spacing: 0.3px;
-        }
-
-        /* ================= SLIDE-OUT SIDEBAR ================= */
-        .sidebar-backdrop {
-            position: fixed;
-            inset: 0;
-            background: rgba(2, 4, 10, calc(0.42 * var(--sidebar-progress)));
-            opacity: var(--sidebar-progress);
-            visibility: hidden;
-            z-index: 90;
-            pointer-events: none;
-            transform: translate3d(0, 0, 0);
-            backface-visibility: hidden;
-            contain: strict;
-        }
-
-        .sidebar-backdrop.visible {
-            visibility: visible;
-            pointer-events: auto;
-        }
-
-        .sidebar-drawer {
-            position: fixed;
-            top: 0;
-            left: 0;
-            bottom: 0;
-            width: 292px;
-            max-width: 85vw;
-            background: #0a0d17;
-            border-right: 1px solid var(--border-subtle);
-            z-index: 100;
-            display: flex;
-            flex-direction: column;
-            padding-top: env(safe-area-inset-top, 0px);
-            padding-bottom: env(safe-area-inset-bottom, 0px);
-            padding-left: env(safe-area-inset-left, 0px);
-            visibility: hidden;
-            transform: translate3d(calc((1 - var(--sidebar-progress)) * -100%), 0, 0);
-            backface-visibility: hidden;
-            contain: layout style paint;
-        }
-
-        .sidebar-drawer.visible {
-            visibility: visible;
-        }
-
-        .sidebar-header {
-            padding: 14px 16px;
-            border-bottom: 1px solid var(--border-subtle);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-        }
-
-        .sidebar-brand {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            min-width: 0;
-        }
-
-        .sidebar-logo-box {
-            width: 34px;
-            height: 38px;
-            border-radius: 8px;
-            background: rgba(56, 189, 248, 0.12);
-            border: 1px solid rgba(56, 189, 248, 0.25);
-            padding: 2px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-        }
-
-        .sidebar-logo-box img {
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-        }
-
-        .sidebar-title {
-            font-size: 14px;
-            font-weight: 800;
-            color: var(--accent-lavender);
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .sidebar-close-btn {
-            width: 34px;
-            height: 34px;
-            border-radius: 8px;
-            background: var(--bg-panel);
-            border: 1px solid var(--border-subtle);
-            color: var(--text-secondary);
-            font-size: 20px;
-            line-height: 1;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            flex-shrink: 0;
-            transition: color 150ms ease, border-color 150ms ease, background-color 150ms ease, transform 150ms ease;
-            transform: translate3d(0, 0, 0);
-        }
-
-        .sidebar-close-btn:hover {
-            color: #ffffff;
-            border-color: var(--accent-cyan);
-            background: var(--bg-panel-elevated);
-        }
-
-        .sidebar-close-btn:active {
-            transform: translate3d(0, 0, 0) scale(0.94);
-        }
-
-        .sidebar-nav {
-            padding: 14px 12px;
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-            overflow-y: auto;
-            -webkit-overflow-scrolling: touch;
-            flex: 1;
-        }
-
-        .sidebar-section-label {
-            font-size: 10.5px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.8px;
-            color: var(--text-muted);
-            padding: 8px 10px 4px;
-        }
-
-        .nav-item {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            padding: 11px 12px;
-            border-radius: 10px;
-            text-decoration: none;
-            color: var(--text-primary);
-            background: transparent;
-            border: 1px solid transparent;
-            font-size: 13.5px;
-            font-weight: 600;
-            transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
-            transform: translate3d(0, 0, 0);
-            backface-visibility: hidden;
-        }
-
-        .nav-item:hover {
-            background: var(--bg-panel);
-            border-color: var(--border-subtle);
-            transform: translate3d(3px, 0, 0);
-        }
-
-        .nav-item.active {
-            background: rgba(56, 189, 248, 0.12);
-            border-color: rgba(56, 189, 248, 0.35);
-            color: var(--accent-cyan);
-        }
-
-        .nav-item.is-soon {
-            color: var(--text-secondary);
-        }
-
-        .nav-item.profile-link {
-            background: rgba(167, 139, 250, 0.08);
-            border-color: rgba(167, 139, 250, 0.24);
-            color: var(--accent-lavender);
-        }
-
-        .nav-item.profile-link:hover {
-            background: rgba(167, 139, 250, 0.15);
-            border-color: rgba(167, 139, 250, 0.45);
-        }
-
-        .nav-badge {
-            font-size: 10px;
-            font-weight: 700;
-            padding: 2px 7px;
-            border-radius: 999px;
-            text-transform: uppercase;
-            letter-spacing: 0.4px;
-            flex-shrink: 0;
-        }
-
-        .nav-badge.live {
-            background: rgba(56, 189, 248, 0.16);
-            color: var(--accent-cyan);
-            border: 1px solid rgba(56, 189, 248, 0.35);
-        }
-
-        .nav-badge.soon {
-            background: rgba(148, 163, 184, 0.12);
-            color: var(--text-secondary);
-            border: 1px solid rgba(148, 163, 184, 0.24);
-        }
-
-        .sidebar-footer {
-            padding: 12px 16px;
-            border-top: 1px solid var(--border-subtle);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            font-size: 11.5px;
-            color: var(--text-muted);
-        }
-
-        .sidebar-version {
-            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-            font-size: 11px;
-            font-weight: 700;
-            color: var(--accent-cyan);
-            background: rgba(56, 189, 248, 0.1);
-            border: 1px solid rgba(56, 189, 248, 0.25);
-            padding: 2px 8px;
-            border-radius: 999px;
-            flex-shrink: 0;
         }
 
         /* ================= MAIN CONTENT SHELL (MAX 1200PX) ================= */
@@ -425,10 +61,7 @@
             width: 100%;
             max-width: var(--shell-max-w);
             margin: 0 auto;
-            padding-top: calc(var(--header-height) + env(safe-area-inset-top, 0px) + 20px);
-            padding-bottom: calc(48px + env(safe-area-inset-bottom, 0px));
-            padding-left: max(14px, env(safe-area-inset-left, 0px));
-            padding-right: max(14px, env(safe-area-inset-right, 0px));
+            padding: calc(var(--header-height) + 18px) 14px 48px;
             display: flex;
             flex-direction: column;
             gap: 22px;
@@ -514,7 +147,7 @@
             font-weight: 700;
         }
 
-        /* ================= STRICTLY VERTICAL GALLERY MODULES ================= */
+        /* ================= STRICTLY VERTICAL GALLERY MODULES (NOTICEABLE ANIMATIONS) ================= */
         .gallery-wrapper {
             width: 100%;
             max-width: var(--gallery-card-max-w);
@@ -574,20 +207,28 @@
             color: #ffffff;
             background-color: var(--bg-panel);
             border: 1px solid var(--border-subtle);
-            transition: transform var(--anim-dur) var(--anim-ease),
-                        border-color var(--anim-dur) var(--anim-ease);
-            transform: translate3d(0, 0, 0);
+            opacity: 0;
+            transform: translate3d(0, 26px, 0) scale(0.96);
+            transition: transform 440ms cubic-bezier(0.22, 1, 0.36, 1),
+                        opacity 420ms cubic-bezier(0.22, 1, 0.36, 1),
+                        border-color 280ms ease;
             backface-visibility: hidden;
             contain: layout style paint;
         }
 
-        .module-card:hover {
-            transform: translate3d(0, -3px, 0);
+        .module-card.in-view {
+            opacity: 1;
+            transform: translate3d(0, 0, 0) scale(1);
+        }
+
+        .module-card.in-view:hover {
+            transform: translate3d(0, -6px, 0) scale(1.012);
             border-color: var(--border-accent);
         }
 
-        .module-card:active {
-            transform: translate3d(0, -1px, 0) scale(0.995);
+        .module-card.in-view:active {
+            transform: translate3d(0, -1px, 0) scale(0.985);
+            transition-duration: 130ms;
         }
 
         .module-bg {
@@ -596,14 +237,15 @@
             background-size: cover;
             background-position: center;
             background-repeat: no-repeat;
-            transition: transform calc(var(--anim-dur) * 1.35) var(--anim-ease);
+            transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
             transform: translate3d(0, 0, 0) scale(1);
             backface-visibility: hidden;
             z-index: 0;
         }
 
-        .module-card:hover .module-bg {
-            transform: translate3d(0, 0, 0) scale(1.03);
+        .module-card:hover .module-bg,
+        .module-card:active .module-bg {
+            transform: translate3d(0, 0, 0) scale(1.07);
         }
 
         .module-scrim {
@@ -632,8 +274,8 @@
             );
         }
 
-        .module-card.coming-soon:hover {
-            border-color: rgba(167, 139, 250, 0.42);
+        .module-card.coming-soon.in-view:hover {
+            border-color: rgba(167, 139, 250, 0.5);
         }
 
         .coming-soon-ribbon {
@@ -651,6 +293,7 @@
             padding: 3px 10px;
             border-radius: 999px;
             transform: translate3d(0, 0, 0);
+            transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .live-ribbon {
@@ -671,6 +314,12 @@
             align-items: center;
             gap: 5px;
             transform: translate3d(0, 0, 0);
+            transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .module-card:hover .live-ribbon,
+        .module-card:hover .coming-soon-ribbon {
+            transform: translate3d(3px, 0, 0);
         }
 
         .live-dot {
@@ -687,6 +336,12 @@
             display: flex;
             flex-direction: column;
             gap: 3px;
+            transform: translate3d(0, 0, 0);
+            transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .module-card:hover .module-content {
+            transform: translate3d(0, -3px, 0);
         }
 
         .module-title-row {
@@ -713,6 +368,13 @@
             color: var(--accent-cyan);
             white-space: nowrap;
             flex-shrink: 0;
+            display: inline-block;
+            transform: translate3d(0, 0, 0);
+            transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .module-card:hover .module-arrow {
+            transform: translate3d(4px, 0, 0);
         }
 
         .module-card.coming-soon .module-arrow {
@@ -788,7 +450,7 @@
             font-weight: 700;
             color: #05060a;
             background: linear-gradient(135deg, var(--accent-lavender), var(--accent-cyan));
-            transition: transform 160ms ease, filter 160ms ease;
+            transition: transform 180ms ease, filter 180ms ease;
             transform: translate3d(0, 0, 0);
             backface-visibility: hidden;
             white-space: nowrap;
@@ -806,7 +468,7 @@
         /* Custom Toast for Coming Soon Clicks */
         .toast-banner {
             position: fixed;
-            bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+            bottom: 18px;
             left: 50%;
             transform: translate3d(-50%, 24px, 0);
             background: #13192b;
@@ -819,7 +481,7 @@
             z-index: 120;
             opacity: 0;
             pointer-events: none;
-            transition: opacity var(--anim-dur) var(--anim-ease), transform var(--anim-dur) var(--anim-ease);
+            transition: opacity 280ms var(--anim-ease), transform 280ms var(--anim-ease);
             backface-visibility: hidden;
             max-width: 92vw;
             text-align: center;
@@ -831,43 +493,13 @@
         }
 
         /* =========================================================================
-           DEVICE-TAILORED RESPONSIVE BREAKPOINTS
+           DEVICE-TAILORED RESPONSIVE BREAKPOINTS (MAIN CONTENT)
            ========================================================================= */
 
         /* 1. Ultra-Compact Phones (<= 359px, e.g. 320px screens) */
         @media (max-width: 359px) {
-            :root {
-                --header-height: 58px;
-            }
-            .top-brand-bar {
-                padding-left: 10px;
-                padding-right: 10px;
-                gap: 8px;
-            }
-            .brand-left {
-                gap: 8px;
-            }
-            .menu-toggle-btn {
-                width: 34px;
-                height: 34px;
-            }
-            .logo-frame {
-                width: 34px;
-                height: 38px;
-            }
-            .brand-name {
-                font-size: 0.98rem;
-            }
-            .brand-sub {
-                display: none;
-            }
-            .hz-pill {
-                font-size: 9.5px;
-                padding: 3px 7px;
-            }
             .app-shell {
-                padding-left: 10px;
-                padding-right: 10px;
+                padding: calc(var(--header-height) + 14px) 10px 44px;
                 gap: 16px;
             }
             .purpose-panel {
@@ -909,16 +541,6 @@
 
         /* 2. Standard & Tall Phones (360px – 480px, e.g. 20:9 Android & iPhone) */
         @media (min-width: 360px) and (max-width: 480px) {
-            :root {
-                --header-height: 62px;
-            }
-            .top-brand-bar {
-                padding-left: 12px;
-                padding-right: 12px;
-            }
-            .brand-name {
-                font-size: 1.08rem;
-            }
             .purpose-panel {
                 padding: 17px 15px;
             }
@@ -948,12 +570,8 @@
 
         /* 3. Large Phones & Phablets (481px – 639px) */
         @media (min-width: 481px) and (max-width: 639px) {
-            :root {
-                --header-height: 64px;
-            }
             .app-shell {
-                padding-left: 18px;
-                padding-right: 18px;
+                padding: calc(var(--header-height) + 18px) 18px 48px;
             }
             .purpose-panel {
                 padding: 20px 18px;
@@ -975,22 +593,10 @@
         /* 4. Tablets & Small Foldables (640px – 1023px) */
         @media (min-width: 640px) and (max-width: 1023px) {
             :root {
-                --header-height: 68px;
                 --gallery-card-max-w: 760px;
             }
-            .top-brand-bar {
-                padding-left: 22px;
-                padding-right: 22px;
-            }
-            .header-profile-quick {
-                display: inline-flex;
-            }
-            .sidebar-drawer {
-                width: 310px;
-            }
             .app-shell {
-                padding-left: 22px;
-                padding-right: 22px;
+                padding: calc(var(--header-height) + 22px) 22px 54px;
                 gap: 26px;
             }
             .purpose-panel {
@@ -1038,29 +644,11 @@
         /* 5. Laptops & Desktops (1024px – 1439px, Max Shell 1200px) */
         @media (min-width: 1024px) {
             :root {
-                --header-height: 72px;
                 --shell-max-w: 1200px;
                 --gallery-card-max-w: 880px;
             }
-            .top-brand-bar {
-                padding-left: 32px;
-                padding-right: 32px;
-            }
-            .brand-name {
-                font-size: 1.25rem;
-            }
-            .brand-sub {
-                font-size: 12px;
-            }
-            .header-profile-quick {
-                display: inline-flex;
-            }
-            .sidebar-drawer {
-                width: 320px;
-            }
             .app-shell {
-                padding-left: 28px;
-                padding-right: 28px;
+                padding: calc(var(--header-height) + 24px) 28px 60px;
                 gap: 28px;
             }
             .purpose-panel {
@@ -1127,10 +715,6 @@
                 --shell-max-w: 1200px;
                 --gallery-card-max-w: 920px;
             }
-            .top-brand-bar {
-                padding-left: 48px;
-                padding-right: 48px;
-            }
             .module-card {
                 max-height: 518px;
             }
@@ -1138,44 +722,28 @@
 
         /* 7. Landscape Phones & Short Viewports (max-height: 500px) */
         @media (max-height: 500px) and (orientation: landscape) {
-            :root {
-                --header-height: 54px;
-            }
-            .logo-frame {
-                width: 34px;
-                height: 36px;
-            }
-            .brand-sub {
-                display: none;
-            }
-            .sidebar-header {
-                padding: 10px 14px;
-            }
-            .sidebar-nav {
-                padding: 8px 10px;
-                gap: 4px;
-            }
-            .nav-item {
-                padding: 8px 10px;
-            }
             .module-card {
                 max-height: 290px;
             }
         }
     </style>
+    <link rel="stylesheet" href="./css/sidebar.css">
 </head>
 <body>
 
-    <!-- FIXED 100%-WIDTH TOP BAR -->
+    <!-- PURE CSS SIDEBAR TOGGLE INPUT (NO JS FOR OPEN/CLOSE) -->
+    <input type="checkbox" id="sidebar-toggle" class="sidebar-toggle-input" aria-hidden="true" />
+
+    <!-- FIXED 100%-WIDTH COMPACT HEADER -->
     <header class="top-brand-bar" id="top">
         <div class="brand-left">
-            <button type="button" class="menu-toggle-btn" id="openSidebarBtn" aria-label="Open Navigation Menu">
+            <label for="sidebar-toggle" class="menu-toggle-btn" id="openSidebarBtn" aria-label="Open Navigation Menu" title="Open Navigation Menu">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
                     <line x1="3" y1="6" x2="21" y2="6"></line>
                     <line x1="3" y1="12" x2="21" y2="12"></line>
                     <line x1="3" y1="18" x2="21" y2="18"></line>
                 </svg>
-            </button>
+            </label>
             <div class="logo-frame">
                 <img src="https://cdn.jsdelivr.net/gh/doratools/tools@main/Assets/Logo.webp" alt="DoraTools Logo" decoding="async" />
             </div>
@@ -1193,8 +761,10 @@
         </div>
     </header>
 
-    <!-- SIDEBAR BACKDROP & DRAWER -->
-    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    <!-- DIMMING BACKDROP (CLICKING CLOSES CHECKBOX VIA LABEL) -->
+    <label for="sidebar-toggle" class="sidebar-backdrop" id="sidebarBackdrop" aria-label="Close Sidebar Backdrop"></label>
+
+    <!-- SLIDE-OUT SIDEBAR DRAWER -->
     <aside class="sidebar-drawer" id="sidebarDrawer" aria-label="Module Navigation">
         <div class="sidebar-header">
             <div class="sidebar-brand">
@@ -1203,7 +773,7 @@
                 </div>
                 <span class="sidebar-title">DoraTools Navigation</span>
             </div>
-            <button type="button" class="sidebar-close-btn" id="closeSidebarBtn" aria-label="Close Sidebar">&times;</button>
+            <label for="sidebar-toggle" class="sidebar-close-btn" id="closeSidebarBtn" aria-label="Close Sidebar" title="Close Sidebar">&times;</label>
         </div>
 
         <nav class="sidebar-nav">
@@ -1222,7 +792,7 @@
                 <span class="nav-badge soon">Soon</span>
             </a>
             <a href="./UI-Redesigner.html" class="nav-item is-soon" data-soon="Joyland UI Redesigner">
-                <span>UI Redesigner</span>
+                <span>Joyland UI Redesigner</span>
                 <span class="nav-badge soon">Soon</span>
             </a>
 
@@ -1305,7 +875,7 @@
                     <span class="coming-soon-ribbon">Coming Soon</span>
                     <div class="module-content">
                         <div class="module-title-row">
-                            <h3 class="module-title">UI Redesigner</h3>
+                            <h3 class="module-title">Joyland UI Redesigner</h3>
                             <span class="module-arrow">Coming Soon</span>
                         </div>
                         <p class="module-desc">
@@ -1367,7 +937,7 @@
                         this.targetHz = measuredHz >= 82 ? 90 : 60;
                         this.frameInterval = 1000 / this.targetHz;
 
-                        const dur = this.targetHz === 90 ? "230ms" : "260ms";
+                        const dur = this.targetHz === 90 ? "390ms" : "430ms";
                         document.documentElement.style.setProperty("--anim-dur", dur);
 
                         if (hzBadge) {
@@ -1376,116 +946,49 @@
                     };
 
                     requestAnimationFrame(sample);
-                },
-
-                animate(durationMs, onStep, onDone) {
-                    const start = performance.now();
-                    let lastTick = start;
-
-                    const loop = (now) => {
-                        const elapsedTotal = now - start;
-                        const delta = now - lastTick;
-
-                        if (delta >= this.frameInterval * 0.92 || elapsedTotal >= durationMs) {
-                            lastTick = now;
-                            const rawT = Math.min(1, elapsedTotal / durationMs);
-                            const eased = 1 - Math.pow(1 - rawT, 3);
-                            onStep(eased);
-                        }
-
-                        if (elapsedTotal < durationMs) {
-                            requestAnimationFrame(loop);
-                        } else if (onDone) {
-                            onDone();
-                        }
-                    };
-
-                    requestAnimationFrame(loop);
                 }
             };
 
             MotionEngine.detectDisplayHz();
 
             // =========================================================================
-            // 2. SMOOTH SIDEBAR DRAWER CONTROLS (60Hz–90Hz Paced, Light Backdrop)
+            // 2. PURE-CSS SIDEBAR SYNC HELPERS (ESCAPE & LINK CLOSE)
             // =========================================================================
-            const openSidebarBtn = document.getElementById("openSidebarBtn");
-            const closeSidebarBtn = document.getElementById("closeSidebarBtn");
-            const sidebarDrawer = document.getElementById("sidebarDrawer");
-            const sidebarBackdrop = document.getElementById("sidebarBackdrop");
+            const sidebarToggle = document.getElementById("sidebar-toggle");
             const navHome = document.getElementById("navHome");
 
-            let sidebarProgress = 0;
-            let sidebarAnimToken = 0;
-            let isSidebarOpen = false;
-
-            function setSidebarVisual(p) {
-                sidebarProgress = Math.max(0, Math.min(1, p));
-                document.documentElement.style.setProperty("--sidebar-progress", sidebarProgress.toFixed(3));
-                if (sidebarProgress > 0.001) {
-                    sidebarDrawer.classList.add("visible");
-                    sidebarBackdrop.classList.add("visible");
-                } else {
-                    sidebarDrawer.classList.remove("visible");
-                    sidebarBackdrop.classList.remove("visible");
+            function uncheckSidebar() {
+                if (sidebarToggle && sidebarToggle.checked) {
+                    sidebarToggle.checked = false;
                 }
             }
 
-            function openSidebar() {
-                if (isSidebarOpen && sidebarProgress >= 0.999) return;
-                isSidebarOpen = true;
-                const token = ++sidebarAnimToken;
-                const startP = sidebarProgress;
-                const duration = MotionEngine.targetHz === 90 ? 230 : 260;
-
-                MotionEngine.animate(duration, (eased) => {
-                    if (token !== sidebarAnimToken) return;
-                    setSidebarVisual(startP + (1 - startP) * eased);
-                }, () => {
-                    if (token === sidebarAnimToken) setSidebarVisual(1);
+            if (navHome) {
+                navHome.addEventListener("click", (e) => {
+                    e.preventDefault();
+                    uncheckSidebar();
+                    window.scrollTo({ top: 0, behavior: "smooth" });
                 });
             }
-
-            function closeSidebar() {
-                if (!isSidebarOpen && sidebarProgress <= 0.001) return;
-                isSidebarOpen = false;
-                const token = ++sidebarAnimToken;
-                const startP = sidebarProgress;
-                const duration = MotionEngine.targetHz === 90 ? 210 : 240;
-
-                MotionEngine.animate(duration, (eased) => {
-                    if (token !== sidebarAnimToken) return;
-                    setSidebarVisual(startP * (1 - eased));
-                }, () => {
-                    if (token === sidebarAnimToken) {
-                        setSidebarVisual(0);
-                    }
-                });
-            }
-
-            openSidebarBtn.addEventListener("click", openSidebar);
-            closeSidebarBtn.addEventListener("click", closeSidebar);
-            sidebarBackdrop.addEventListener("click", closeSidebar);
-
-            navHome.addEventListener("click", (e) => {
-                e.preventDefault();
-                closeSidebar();
-                const startY = window.scrollY;
-                if (startY > 0) {
-                    MotionEngine.animate(260, (t) => {
-                        window.scrollTo(0, startY * (1 - t));
-                    });
-                }
-            });
 
             document.addEventListener("keydown", (e) => {
-                if (e.key === "Escape" && isSidebarOpen) {
-                    closeSidebar();
+                if (e.key === "Escape") {
+                    uncheckSidebar();
                 }
             });
 
             // =========================================================================
-            // 3. COMING SOON TOAST NOTIFICATION
+            // 3. NOTICEABLE GALLERY CARD ENTRANCE & INTERACTION MOTION
+            // =========================================================================
+            const moduleCards = Array.from(document.querySelectorAll(".module-card"));
+            moduleCards.forEach((card, idx) => {
+                setTimeout(() => {
+                    card.classList.add("in-view");
+                }, 80 + idx * 110);
+            });
+
+            // =========================================================================
+            // 4. COMING SOON TOAST NOTIFICATION
             // =========================================================================
             const toastBanner = document.getElementById("toastBanner");
             let toastTimer = null;
@@ -1503,7 +1006,7 @@
                 el.addEventListener("click", (e) => {
                     e.preventDefault();
                     const toolName = el.getAttribute("data-soon") || "This module";
-                    closeSidebar();
+                    uncheckSidebar();
                     showToast(`${toolName} is currently under construction — coming soon!`);
                 });
             });
