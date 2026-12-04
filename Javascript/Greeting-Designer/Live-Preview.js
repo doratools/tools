@@ -45,7 +45,7 @@
     }
 
     function renderPreviewFrame(tpl, mergedStyle, storyHtml, bgFxHref) {
-        const { els, state } = GD;
+        const { els, state, renderTemplateMarkup } = GD;
         let frameDoc = els.previewFrame.contentDocument;
         if (!frameDoc || !frameDoc.getElementById("mount")) {
             initPreviewIframe();
@@ -67,14 +67,15 @@
 
         if (state.lastRenderedTemplateId !== tpl.id) {
             extLink.setAttribute("href", tpl.css);
-            mount.innerHTML = `<div id="${tpl.outerId}"><div id="b">${storyHtml}${tpl.extraHtml}</div></div>`;
+            mount.innerHTML = renderTemplateMarkup(tpl, storyHtml);
             state.lastRenderedTemplateId = tpl.id;
         } else {
             const bEl = frameDoc.getElementById("b");
-            if (bEl) {
-                bEl.innerHTML = `${storyHtml}${tpl.extraHtml}`;
+            const wrappedStory = tpl.wrapStoryIn ? `<div ${tpl.wrapStoryIn}>${storyHtml}</div>` : storyHtml;
+            if (bEl && !tpl.bIsOuter) {
+                bEl.innerHTML = `${tpl.prefixHtml || ""}${wrappedStory}${tpl.extraHtml || ""}`;
             } else {
-                mount.innerHTML = `<div id="${tpl.outerId}"><div id="b">${storyHtml}${tpl.extraHtml}</div></div>`;
+                mount.innerHTML = renderTemplateMarkup(tpl, storyHtml);
             }
         }
     }
