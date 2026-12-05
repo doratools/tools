@@ -12,6 +12,12 @@
     overflow:hidden;
     isolation:isolate;
 }
+#c img {
+    width: var(--iw , 100%);
+    aspect-ratio: var(--iar, auto);
+    border-radius: var(--ibr, 25px);
+    border: var(--ibs, 1px) var(--ibt, solid) var(--ibc, transparent);
+}
 #b {
     padding: 22px;
     width: 100%;
