@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>DoraTools — Joyland Creator Studio</title>
-    <link rel="icon" type="image/webp" href="https://cdn.jsdelivr.net/gh/doratools/tools@main/Assets/favicon.webp" />
+    <link rel="icon" type="image/webp" href="./Assets/favicon.webp" />
     <!-- Separate Header & Sidebar Stylesheet -->
     <link rel="stylesheet" href="./css/header-sidebar.css" />
     <style>
@@ -24,9 +24,8 @@
             --text-primary: #f1f5f9;
             --text-secondary: #94a3b8;
             --text-muted: #64748b;
-            --anim-dur: 340ms;
-            --anim-ease: cubic-bezier(0.22, 1, 0.36, 1);
             --header-height: 60px;
+            --hz-rate: 60;
             --anim-dur: 420ms;
             --anim-ease: cubic-bezier(0.22, 1, 0.36, 1);
             --shell-max-w: 1200px;
@@ -209,8 +208,8 @@
             border: 1px solid var(--border-subtle);
             opacity: 0;
             transform: translate3d(0, 26px, 0) scale(0.96);
-            transition: transform 440ms cubic-bezier(0.22, 1, 0.36, 1),
-                        opacity 420ms cubic-bezier(0.22, 1, 0.36, 1),
+            transition: transform var(--anim-dur) var(--anim-ease),
+                        opacity var(--anim-dur) var(--anim-ease),
                         border-color 280ms ease;
             backface-visibility: hidden;
             contain: layout style paint;
@@ -237,7 +236,7 @@
             background-size: cover;
             background-position: center;
             background-repeat: no-repeat;
-            transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+            transition: transform calc(var(--anim-dur) * 1.2) var(--anim-ease);
             transform: translate3d(0, 0, 0) scale(1);
             backface-visibility: hidden;
             z-index: 0;
@@ -837,7 +836,7 @@
 
                 <!-- 1. MUSIC PLAYER (ACTIVE) -->
                 <a href="./music" class="module-card">
-                    <div class="module-bg" style="background-image: url('https://cdn.jsdelivr.net/gh/doratools/tools@main/Assets/Music.webp'), linear-gradient(135deg, #1b2845, #0f1320);"></div>
+                    <div class="module-bg" style="background-image: url('./Assets/Music.webp'), linear-gradient(135deg, #1b2845, #0f1320);"></div>
                     <div class="module-scrim"></div>
                     <span class="live-ribbon"><span class="live-dot"></span>Live</span>
                     <div class="module-content">
@@ -852,8 +851,8 @@
                 </a>
 
                 <!-- 2. GREETING DESIGNER (GREYED OUT + COMING SOON) -->
-                <a href="./Greeting-Designer.html" class="module-card coming-soon" data-soon="Greeting Designer">
-                    <div class="module-bg" style="background-image: url('https://cdn.jsdelivr.net/gh/doratools/tools@main/Assets/Greeting-Designer.webp'), linear-gradient(135deg, #271f3d, #0f1320);"></div>
+                <a href="./greeting-designer" class="module-card coming-soon" data-soon="Greeting Designer">
+                    <div class="module-bg" style="background-image: url('./Assets/Greeting-Designer.webp'), linear-gradient(135deg, #271f3d, #0f1320);"></div>
                     <div class="module-scrim"></div>
                     <span class="coming-soon-ribbon">Coming Soon</span>
                     <div class="module-content">
@@ -868,8 +867,8 @@
                 </a>
 
                 <!-- 3. UI REDESIGNER (GREYED OUT + COMING SOON) -->
-                <a href="./UI-Redesigner.html" class="module-card coming-soon" data-soon="Joyland UI Redesigner">
-                    <div class="module-bg" style="background-image: url('https://cdn.jsdelivr.net/gh/doratools/tools@main/Assets/UI-Redesigner.webp'), radial-gradient(circle at 75% 30%, rgba(56, 189, 248, 0.35), transparent 55%), linear-gradient(135deg, #102a4d, #0f1320);"></div>
+                <a href="./ui-redesigner" class="module-card coming-soon" data-soon="Joyland UI Redesigner">
+                    <div class="module-bg" style="background-image: url('./Assets/UI-Redesigner.webp'), radial-gradient(circle at 75% 30%, rgba(56, 189, 248, 0.35), transparent 55%), linear-gradient(135deg, #102a4d, #0f1320);"></div>
                     <div class="module-scrim"></div>
                     <span class="coming-soon-ribbon">Coming Soon</span>
                     <div class="module-content">
@@ -916,39 +915,77 @@
             const hzBadge = document.getElementById("hzBadge");
             const MotionEngine = {
                 targetHz: 60,
-                frameInterval: 1000 / 60,
+                measuredHz: 60,
+                frameMs: 1000 / 60,
+
+                applyHz(hz) {
+                    const clampedHz = hz >= 82 ? 90 : 60;
+                    this.targetHz = clampedHz;
+                    this.frameMs = 1000 / clampedHz;
+
+                    // At 90Hz, frame budget is ~11.11ms vs ~16.67ms at 60Hz
+                    const durMs = clampedHz === 90 ? 360 : 420;
+                    const rootStyle = document.documentElement.style;
+                    rootStyle.setProperty("--hz-rate", String(clampedHz));
+                    rootStyle.setProperty("--anim-dur", `${durMs}ms`);
+                    document.documentElement.dataset.hz = String(clampedHz);
+
+                    if (hzBadge) {
+                        hzBadge.textContent = `${clampedHz}Hz`;
+                        hzBadge.dataset.hz = String(clampedHz);
+                    }
+                },
 
                 detectDisplayHz() {
-                    let frames = 0;
-                    let startTime = null;
+                    this.applyHz(60);
 
-                    const sample = (now) => {
-                        if (startTime === null) startTime = now;
-                        frames++;
-                        const elapsed = now - startTime;
+                    const deltas = [];
+                    let prevNow = null;
+                    const sampleStart = performance.now();
+                    const sampleWindowMs = 700;
 
-                        if (elapsed < 360) {
-                            requestAnimationFrame(sample);
+                    const step = (now) => {
+                        if (document.hidden) {
+                            prevNow = now;
+                            requestAnimationFrame(step);
                             return;
                         }
 
-                        const measuredHz = Math.round((frames * 1000) / elapsed);
-                        this.targetHz = measuredHz >= 82 ? 90 : 60;
-                        this.frameInterval = 1000 / this.targetHz;
-
-                        const dur = this.targetHz === 90 ? "390ms" : "430ms";
-                        document.documentElement.style.setProperty("--anim-dur", dur);
-
-                        if (hzBadge) {
-                            hzBadge.textContent = `${this.targetHz}Hz`;
+                        if (prevNow !== null) {
+                            const dt = now - prevNow;
+                            // Ignore vsync hiccups > 40ms or tiny sub-3ms duplicate callbacks
+                            if (dt >= 3 && dt <= 40) {
+                                deltas.push(dt);
+                            }
                         }
+                        prevNow = now;
+
+                        if (now - sampleStart < sampleWindowMs || deltas.length < 18) {
+                            requestAnimationFrame(step);
+                            return;
+                        }
+
+                        // Drop first 2 warm-up deltas and use median frame interval for stability
+                        const usable = deltas.length > 4 ? deltas.slice(2) : deltas;
+                        const sorted = usable.slice().sort((a, b) => a - b);
+                        const mid = Math.floor(sorted.length / 2);
+                        const medianDt = sorted.length % 2 === 0
+                            ? (sorted[mid - 1] + sorted[mid]) / 2
+                            : sorted[mid];
+
+                        const rawHz = medianDt > 0 ? 1000 / medianDt : 60;
+                        this.measuredHz = Math.round(rawHz * 10) / 10;
+
+                        // Minimum 60Hz, maximum 90Hz when display supports >= 82Hz
+                        this.applyHz(this.measuredHz >= 82 ? 90 : 60);
                     };
 
-                    requestAnimationFrame(sample);
+                    requestAnimationFrame(step);
                 }
             };
 
             MotionEngine.detectDisplayHz();
+            window.DoraRefreshRate = MotionEngine;
 
             // =========================================================================
             // 2. PURE-CSS SIDEBAR SYNC HELPERS (ESCAPE & LINK CLOSE)
