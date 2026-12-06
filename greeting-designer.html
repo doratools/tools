@@ -1,0 +1,779 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+        <title>Greeting Designer</title>
+        <link rel="icon" type="image/webp" href="./Assets/favicon.webp" />
+        <!-- Separate Header & Sidebar Stylesheet -->
+        <link rel="stylesheet" href="./css/header-sidebar.css" />
+        <link rel="stylesheet" href="./css/greeting-designer.css" />
+    </head>
+    <body>
+        <!-- PURE CSS SIDEBAR TOGGLE INPUT (NO JS FOR OPEN/CLOSE) -->
+        <input type="checkbox" id="sidebar-toggle" class="sidebar-toggle-input" aria-hidden="true" />
+
+        <!-- FIXED 100%-WIDTH COMPACT HEADER -->
+        <header class="top-brand-bar" id="top">
+            <div class="brand-left">
+                <label for="sidebar-toggle" class="menu-toggle-btn" id="openSidebarBtn" aria-label="Open Navigation Menu" title="Open Navigation Menu">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                </label>
+                <div class="logo-frame">
+                    <img src="./Assets/Logo.webp" alt="DoraTools Logo" decoding="async" />
+                </div>
+                <div class="brand-text-wrap">
+                    <h1 class="brand-name">DoraTools</h1>
+                    <span class="brand-sub">Joyland Creator Workbench &amp; Studio</span>
+                </div>
+            </div>
+            <div class="header-right">
+                <a href="https://www.joyland.ai/profile/LEgoow" target="_blank" rel="noopener noreferrer" class="header-profile-quick">
+                    <span>Dora on Joyland</span>
+                    <span aria-hidden="true">&#8599;</span>
+                </a>
+                <span class="hz-pill" id="hzBadge">Native</span>
+            </div>
+        </header>
+
+        <!-- DIMMING BACKDROP (CLICKING CLOSES CHECKBOX VIA LABEL) -->
+        <label for="sidebar-toggle" class="sidebar-backdrop" id="sidebarBackdrop" aria-label="Close Sidebar Backdrop"></label>
+
+        <!-- SLIDE-OUT SIDEBAR DRAWER -->
+        <aside class="sidebar-drawer" id="sidebarDrawer" aria-label="Module Navigation">
+            <div class="sidebar-header">
+                <div class="sidebar-brand">
+                    <div class="sidebar-logo-box">
+                        <img src="./Assets/Logo.webp" alt="DoraTools" decoding="async" />
+                    </div>
+                    <span class="sidebar-title">DoraTools Navigation</span>
+                </div>
+                <label for="sidebar-toggle" class="sidebar-close-btn" id="closeSidebarBtn" aria-label="Close Sidebar" title="Close Sidebar">&times;</label>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="sidebar-section-label">Overview</div>
+                <a href="./index" class="nav-item" id="navHome">
+                    <span>Home</span>
+                </a>
+
+                <div class="sidebar-section-label">Creator Modules</div>
+                <a href="./music" class="nav-item">
+                    <span>Dora's Music Player</span>
+                    <span class="nav-badge live">Live</span>
+                </a>
+                <a href="#top" class="nav-item active" id="navGreetingDesigner">
+                    <span>Greeting Designer</span>
+                    <span class="nav-badge live">Live</span>
+                </a>
+                <a href="./ui-redesigner" class="nav-item is-soon" data-soon="Joyland UI Redesigner">
+                    <span>UI Redesigner</span>
+                    <span class="nav-badge soon">Soon</span>
+                </a>
+
+                <div class="sidebar-section-label">Creator Profile</div>
+                <a href="https://www.joyland.ai/profile/LEgoow" target="_blank" rel="noopener noreferrer" class="nav-item profile-link">
+                    <span>Joyland Profile — Dora</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <span>DoraTools by Dora</span>
+                <span class="sidebar-version">v1.0.0</span>
+            </div>
+        </aside>
+
+        <!-- 2. STICKY LIVE PREVIEW -->
+        <header class="preview-dock">
+            <div class="preview-inner">
+                <div class="preview-bar">
+                    <div class="preview-title-wrap">
+                        <span class="live-dot"></span>
+                        <span class="preview-heading">Live Preview</span>
+                        <span class="preview-active-name" id="previewActiveName">—</span>
+                    </div>
+                    <div class="preview-controls">
+                        <button type="button" class="mini-btn" id="btnCompact">Compact</button>
+                        <button type="button" class="mini-btn" id="btnExpand">Expand</button>
+                    </div>
+                </div>
+                <div class="preview-frame-wrap" id="previewWrap">
+                    <iframe id="previewFrame" title="Live Template Preview"></iframe>
+                </div>
+            </div>
+        </header>
+
+        <main class="app-shell">
+            <!-- 3. TEMPLATE SECTION -->
+            <section class="panel" aria-label="Template Selector">
+                <div class="panel-header">
+                    <div class="panel-title-group">
+                        <span class="panel-title">Templates</span>
+                        <span class="count-pill" id="totalBadge">36 templates</span>
+                    </div>
+                </div>
+
+                <div class="search-wrap">
+                    <input
+                        type="text"
+                        id="searchInput"
+                        class="search-input"
+                        placeholder="Search templates... (midnight, rain, neon, romance, cyber...)"
+                        autocomplete="off"
+                    />
+                    <button type="button" class="search-clear" id="searchClear" aria-label="Clear search">×</button>
+                </div>
+
+                <div class="category-list" id="categoryList"></div>
+
+                <div class="toolbar-row">
+                    <span class="showing-label" id="showingLabel">36 of 36 templates</span>
+                    <div class="toolbar-actions">
+                        <button type="button" class="tool-btn" id="favFilterBtn">★ Favourites</button>
+                        <button type="button" class="tool-btn" id="surpriseBtn">🎲 Surprise me</button>
+                    </div>
+                </div>
+
+                <div class="template-grid" id="templateGrid"></div>
+
+                <div class="selected-info-box" id="selectedInfoBox">
+                    <div class="selected-info-top">
+                        <span class="selected-info-name" id="infoName"></span>
+                        <span class="selected-info-cats" id="infoCats"></span>
+                    </div>
+                    <p class="selected-info-desc" id="infoDesc"></p>
+                </div>
+            </section>
+
+            <!-- 4. STYLING STUDIO (COLLAPSIBLE, EXPANDS ON TOGGLE) -->
+            <section class="panel" aria-label="Styling Studio">
+                <div class="panel-header">
+                    <div class="panel-title-group">
+                        <span class="panel-title">Styling Studio</span>
+                    </div>
+                    <div class="toolbar-actions">
+                        <button type="button" class="mini-btn danger-btn" id="resetStudioBtn">Reset Studio</button>
+                        <label class="switch-wrap">
+                            <input type="checkbox" class="switch-input" id="studioToggle" />
+                            <span class="switch-track"><span class="switch-thumb"></span></span>
+                            <span class="switch-label" id="studioToggleText">Off</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="studio-body collapse-drawer" id="studioBody">
+                    <div class="collapse-inner">
+                        <!-- A. TEXT STYLES SUBMODULE -->
+                        <div class="sub-card">
+                            <div class="sub-card-header">
+                                <span class="sub-card-title">A. Text Styles</span>
+                                <div class="toolbar-actions">
+                                    <button type="button" class="mini-btn danger-btn" id="resetTextStylesBtn">
+                                        Reset Text
+                                    </button>
+                                    <label class="switch-wrap">
+                                        <input type="checkbox" class="switch-input" id="textStylesToggle" />
+                                        <span class="switch-track"><span class="switch-thumb"></span></span>
+                                        <span class="switch-label" id="textStylesToggleText">Off</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="sub-card-body collapse-drawer" id="textStylesBody">
+                                <div class="collapse-inner">
+                                    <div class="ctrl-grid-2">
+                                        <div class="field-block">
+                                            <div class="field-label-row">
+                                                <span class="field-label">Target Element</span>
+                                            </div>
+                                            <button type="button" class="custom-select-btn" id="targetElBtn">
+                                                <span id="targetElLabel">h1 — Main Heading (#)</span>
+                                                <span class="select-chevron">▼</span>
+                                            </button>
+                                        </div>
+
+                                        <div class="field-block">
+                                            <div class="field-label-row">
+                                                <span class="field-label">Text Color</span>
+                                            </div>
+                                            <button type="button" class="color-trigger-btn" id="textColorBtn">
+                                                <span class="color-trigger-left">
+                                                    <span class="color-chip-checker"
+                                                        ><span class="color-chip-fill" id="textColorChip"></span
+                                                    ></span>
+                                                    <span class="color-hex-text" id="textColorHex">#E2D2FF</span>
+                                                </span>
+                                                <span class="select-chevron">Edit</span>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div class="field-block">
+                                        <div class="field-label-row">
+                                            <span class="field-label">Font Family</span>
+                                        </div>
+                                        <button type="button" class="custom-select-btn" id="fontFamilyBtn">
+                                            <span id="fontFamilyLabel">Default (Template)</span>
+                                            <span class="select-chevron">▼</span>
+                                        </button>
+                                    </div>
+
+                                    <div class="ctrl-grid-2">
+                                        <div class="field-block">
+                                            <div class="field-label-row">
+                                                <span class="field-label">Font Weight</span>
+                                            </div>
+                                            <button type="button" class="custom-select-btn" id="fontWeightBtn">
+                                                <span id="fontWeightLabel">Default</span>
+                                                <span class="select-chevron">▼</span>
+                                            </button>
+                                        </div>
+
+                                        <div class="field-block">
+                                            <div class="field-label-row">
+                                                <span class="field-label">Text Alignment</span>
+                                            </div>
+                                            <button type="button" class="custom-select-btn" id="textAlignBtn">
+                                                <span id="textAlignLabel">Default</span>
+                                                <span class="select-chevron">▼</span>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div class="field-block">
+                                        <div class="field-label-row">
+                                            <span class="field-label">Font Size</span>
+                                            <span class="field-val" id="fontSizeVal">34px</span>
+                                        </div>
+                                        <input
+                                            type="range"
+                                            class="themed-range"
+                                            id="fontSizeSlider"
+                                            min="10"
+                                            max="64"
+                                            step="1"
+                                            value="34"
+                                        />
+                                    </div>
+
+                                    <div class="ctrl-grid-2">
+                                        <div class="field-block">
+                                            <div class="field-label-row">
+                                                <span class="field-label">Letter Spacing (0 = Off)</span>
+                                                <span class="field-val is-off" id="letterSpacingVal">Off (0px)</span>
+                                            </div>
+                                            <input
+                                                type="range"
+                                                class="themed-range"
+                                                id="letterSpacingSlider"
+                                                min="-2"
+                                                max="12"
+                                                step="0.5"
+                                                value="0"
+                                            />
+                                        </div>
+
+                                        <div class="field-block">
+                                            <div class="field-label-row">
+                                                <span class="field-label">Line Height (1.5 = Off)</span>
+                                                <span class="field-val is-off" id="lineHeightVal">Off (1.5)</span>
+                                            </div>
+                                            <input
+                                                type="range"
+                                                class="themed-range"
+                                                id="lineHeightSlider"
+                                                min="1.0"
+                                                max="2.5"
+                                                step="0.1"
+                                                value="1.5"
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <!-- d. Text Glow -->
+                                    <div class="mini-effect-box">
+                                        <div class="sub-card-header">
+                                            <span class="sub-card-title">Text Glow</span>
+                                            <label class="switch-wrap">
+                                                <input type="checkbox" class="switch-input" id="glowToggle" />
+                                                <span class="switch-track"><span class="switch-thumb"></span></span>
+                                                <span class="switch-label" id="glowToggleText">Off</span>
+                                            </label>
+                                        </div>
+                                        <div class="mini-effect-body collapse-drawer" id="glowBody">
+                                            <div class="collapse-inner">
+                                                <div class="ctrl-grid-2">
+                                                    <div class="field-block">
+                                                        <span class="field-label">Glow Color &amp; Opacity</span>
+                                                        <button type="button" class="color-trigger-btn" id="glowColorBtn">
+                                                            <span class="color-trigger-left">
+                                                                <span class="color-chip-checker"
+                                                                    ><span class="color-chip-fill" id="glowColorChip"></span
+                                                                ></span>
+                                                                <span class="color-hex-text" id="glowColorHex">#38BDF8CC</span>
+                                                            </span>
+                                                            <span class="select-chevron">Edit</span>
+                                                        </button>
+                                                    </div>
+                                                    <div class="field-block">
+                                                        <div class="field-label-row">
+                                                            <span class="field-label">Glow Intensity</span>
+                                                            <span class="field-val" id="glowIntensityVal">12px</span>
+                                                        </div>
+                                                        <input
+                                                            type="range"
+                                                            class="themed-range"
+                                                            id="glowIntensitySlider"
+                                                            min="2"
+                                                            max="36"
+                                                            step="1"
+                                                            value="12"
+                                                        />
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- e. Text Shadow -->
+                                    <div class="mini-effect-box">
+                                        <div class="sub-card-header">
+                                            <span class="sub-card-title">Text Shadow</span>
+                                            <label class="switch-wrap">
+                                                <input type="checkbox" class="switch-input" id="shadowToggle" />
+                                                <span class="switch-track"><span class="switch-thumb"></span></span>
+                                                <span class="switch-label" id="shadowToggleText">Off</span>
+                                            </label>
+                                        </div>
+                                        <div class="mini-effect-body collapse-drawer" id="shadowBody">
+                                            <div class="collapse-inner">
+                                                <div class="ctrl-grid-2">
+                                                    <div class="field-block">
+                                                        <span class="field-label">Shadow Color &amp; Opacity</span>
+                                                        <button type="button" class="color-trigger-btn" id="shadowColorBtn">
+                                                            <span class="color-trigger-left">
+                                                                <span class="color-chip-checker"
+                                                                    ><span class="color-chip-fill" id="shadowColorChip"></span
+                                                                ></span>
+                                                                <span class="color-hex-text" id="shadowColorHex">#000000B3</span>
+                                                            </span>
+                                                            <span class="select-chevron">Edit</span>
+                                                        </button>
+                                                    </div>
+                                                    <div class="field-block">
+                                                        <div class="field-label-row">
+                                                            <span class="field-label">Shadow Strength</span>
+                                                            <span class="field-val" id="shadowIntensityVal">4px</span>
+                                                        </div>
+                                                        <input
+                                                            type="range"
+                                                            class="themed-range"
+                                                            id="shadowIntensitySlider"
+                                                            min="1"
+                                                            max="24"
+                                                            step="1"
+                                                            value="4"
+                                                        />
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- f. Gradient Text -->
+                                    <div class="mini-effect-box">
+                                        <div class="sub-card-header">
+                                            <span class="sub-card-title">Gradient Text</span>
+                                            <label class="switch-wrap">
+                                                <input type="checkbox" class="switch-input" id="gradientToggle" />
+                                                <span class="switch-track"><span class="switch-thumb"></span></span>
+                                                <span class="switch-label" id="gradientToggleText">Off</span>
+                                            </label>
+                                        </div>
+                                        <div class="mini-effect-body collapse-drawer" id="gradientBody">
+                                            <div class="collapse-inner">
+                                                <div class="ctrl-grid-2">
+                                                    <div class="field-block">
+                                                        <span class="field-label">Gradient Start Color</span>
+                                                        <button type="button" class="color-trigger-btn" id="gradColor1Btn">
+                                                            <span class="color-trigger-left">
+                                                                <span class="color-chip-checker"
+                                                                    ><span class="color-chip-fill" id="gradColor1Chip"></span
+                                                                ></span>
+                                                                <span class="color-hex-text" id="gradColor1Hex">#38BDF8</span>
+                                                            </span>
+                                                            <span class="select-chevron">Edit</span>
+                                                        </button>
+                                                    </div>
+                                                    <div class="field-block">
+                                                        <span class="field-label">Gradient End Color</span>
+                                                        <button type="button" class="color-trigger-btn" id="gradColor2Btn">
+                                                            <span class="color-trigger-left">
+                                                                <span class="color-chip-checker"
+                                                                    ><span class="color-chip-fill" id="gradColor2Chip"></span
+                                                                ></span>
+                                                                <span class="color-hex-text" id="gradColor2Hex">#A78BFA</span>
+                                                            </span>
+                                                            <span class="select-chevron">Edit</span>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- g. Image Clip -->
+                                    <div class="mini-effect-box">
+                                        <div class="sub-card-header">
+                                            <span class="sub-card-title">Image Clip</span>
+                                            <label class="switch-wrap">
+                                                <input type="checkbox" class="switch-input" id="imageClipToggle" />
+                                                <span class="switch-track"><span class="switch-thumb"></span></span>
+                                                <span class="switch-label" id="imageClipToggleText">Off</span>
+                                            </label>
+                                        </div>
+                                        <div class="mini-effect-body collapse-drawer" id="imageClipBody">
+                                            <div class="collapse-inner">
+                                                <div class="field-block">
+                                                    <span class="field-label">Image / GIF Link (PNG, JPG, JPEG, GIF, WEBP, AVIF, SVG...)</span>
+                                                    <input
+                                                        type="url"
+                                                        class="clip-url-input"
+                                                        id="imageClipUrlInput"
+                                                        placeholder="https://example.com/texture.gif or .png / .jpg / .webp"
+                                                        spellcheck="false"
+                                                        autocomplete="off"
+                                                    />
+                                                    <span class="clip-status-msg" id="imageClipStatus">
+                                                        Paste a direct image or GIF URL. Videos and non-image links are blocked.
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- B. BACKGROUND FX SUBMODULE -->
+                        <div class="sub-card">
+                            <div class="sub-card-header">
+                                <span class="sub-card-title">B. Background Fx</span>
+                                <div class="toolbar-actions">
+                                    <button type="button" class="mini-btn danger-btn" id="resetBgFxBtn">
+                                        Reset BgFx
+                                    </button>
+                                    <label class="switch-wrap">
+                                        <input type="checkbox" class="switch-input" id="bgFxToggle" />
+                                        <span class="switch-track"><span class="switch-thumb"></span></span>
+                                        <span class="switch-label" id="bgFxToggleText">Off</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="sub-card-body collapse-drawer" id="bgFxBody">
+                                <div class="collapse-inner">
+                                    <div class="field-block">
+                                        <div class="field-label-row">
+                                            <span class="field-label">Background Effect</span>
+                                        </div>
+                                        <button type="button" class="custom-select-btn" id="bgFxSelectBtn">
+                                            <span id="bgFxSelectLabel">None</span>
+                                            <span class="select-chevron">▼</span>
+                                        </button>
+                                    </div>
+
+                                    <div class="ctrl-grid-2">
+                                        <div class="field-block">
+                                            <div class="field-label-row">
+                                                <span class="field-label">Color 1 (--c1)</span>
+                                            </div>
+                                            <button type="button" class="color-trigger-btn" id="bgFxColor1Btn">
+                                                <span class="color-trigger-left">
+                                                    <span class="color-chip-checker"
+                                                        ><span class="color-chip-fill" id="bgFxColor1Chip"></span
+                                                    ></span>
+                                                    <span class="color-hex-text" id="bgFxColor1Hex">#38BDF8</span>
+                                                </span>
+                                                <span class="select-chevron">Edit</span>
+                                            </button>
+                                        </div>
+
+                                        <div class="field-block">
+                                            <div class="field-label-row">
+                                                <span class="field-label">Color 2 (--c2)</span>
+                                            </div>
+                                            <button type="button" class="color-trigger-btn" id="bgFxColor2Btn">
+                                                <span class="color-trigger-left">
+                                                    <span class="color-chip-checker"
+                                                        ><span class="color-chip-fill" id="bgFxColor2Chip"></span
+                                                    ></span>
+                                                    <span class="color-hex-text" id="bgFxColor2Hex">#A78BFA</span>
+                                                </span>
+                                                <span class="select-chevron">Edit</span>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <!-- BACKGROUND IMAGE SUBMODULE -->
+                                    <div class="mini-effect-box">
+                                        <div class="sub-card-header">
+                                            <span class="sub-card-title">Background Image</span>
+                                            <label class="switch-wrap">
+                                                <input type="checkbox" class="switch-input" id="bgImageToggle" />
+                                                <span class="switch-track"><span class="switch-thumb"></span></span>
+                                                <span class="switch-label" id="bgImageToggleText">Off</span>
+                                            </label>
+                                        </div>
+                                        <div class="mini-effect-body collapse-drawer" id="bgImageBody">
+                                            <div class="collapse-inner">
+                                                <div class="field-block">
+                                                    <span class="field-label">Image / GIF Link (PNG, JPG, JPEG, GIF, WEBP, AVIF, SVG...)</span>
+                                                    <input
+                                                        type="url"
+                                                        class="clip-url-input"
+                                                        id="bgImageUrlInput"
+                                                        placeholder="https://example.com/scene.gif or .png / .jpg / .webp"
+                                                        spellcheck="false"
+                                                        autocomplete="off"
+                                                    />
+                                                    <span class="clip-status-msg" id="bgImageStatus">
+                                                        Paste a direct image or GIF URL for #b background (--bg).
+                                                    </span>
+                                                </div>
+
+                                                <div class="ctrl-grid-2">
+                                                    <div class="field-block">
+                                                        <div class="field-label-row">
+                                                            <span class="field-label">Position X (50% = Off)</span>
+                                                            <span class="field-val is-off" id="bgPosXVal">Off (50%)</span>
+                                                        </div>
+                                                        <input
+                                                            type="range"
+                                                            class="themed-range"
+                                                            id="bgPosXSlider"
+                                                            min="0"
+                                                            max="100"
+                                                            step="1"
+                                                            value="50"
+                                                        />
+                                                    </div>
+
+                                                    <div class="field-block">
+                                                        <div class="field-label-row">
+                                                            <span class="field-label">Position Y (50% = Off)</span>
+                                                            <span class="field-val is-off" id="bgPosYVal">Off (50%)</span>
+                                                        </div>
+                                                        <input
+                                                            type="range"
+                                                            class="themed-range"
+                                                            id="bgPosYSlider"
+                                                            min="0"
+                                                            max="100"
+                                                            step="1"
+                                                            value="50"
+                                                        />
+                                                    </div>
+                                                </div>
+
+                                                <div class="field-block">
+                                                    <div class="field-label-row">
+                                                        <span class="field-label">Background Size / Zoom (100% = Off)</span>
+                                                        <span class="field-val is-off" id="bgZoomVal">Off (100%)</span>
+                                                    </div>
+                                                    <input
+                                                        type="range"
+                                                        class="themed-range"
+                                                        id="bgZoomSlider"
+                                                        min="50"
+                                                        max="250"
+                                                        step="1"
+                                                        value="100"
+                                                    />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 5. STORY / CONTENT EDITOR SECTION -->
+            <section class="panel" aria-label="Story Content Editor">
+                <div class="panel-header">
+                    <div class="panel-title-group">
+                        <span class="panel-title">Greeting Story &amp; Text</span>
+                    </div>
+                    <div class="toolbar-actions">
+                        <button type="button" class="mini-btn" id="resetStoryBtn">Default Story</button>
+                        <button type="button" class="mini-btn" id="clearStoryBtn">Clear Text</button>
+                    </div>
+                </div>
+
+                <div class="format-hints">
+                    <span class="hint-chip">text → <span>&lt;p&gt;</span></span>
+                    <span class="hint-chip">*text* → <span>&lt;i&gt;</span></span>
+                    <span class="hint-chip">**text** → <span>&lt;b&gt;</span></span>
+                    <span class="hint-chip">***text*** → <span>&lt;b&gt;&lt;i&gt;</span></span>
+                    <span class="hint-chip"># line → <span>&lt;h1&gt;</span></span>
+                    <span class="hint-chip">## line → <span>&lt;h2&gt;</span></span>
+                    <span class="hint-chip">### line → <span>&lt;h3&gt;</span></span>
+                </div>
+
+                <textarea
+                    id="storyInput"
+                    class="story-textarea"
+                    spellcheck="false"
+                    placeholder="Type your text here — updates live automatically!
+
+Formatting Guide:
+• Normal text on a line → wrapped in <p>...</p>
+• *text* → wrapped in <i>...</i>
+• **text** → wrapped in <b>...</b>
+• ***text*** → wrapped in <b><i>...</i></b>
+• # some text (then press Enter) → wrapped in <h1>...</h1>
+• ## some text (then press Enter) → wrapped in <h2>...</h2>
+• ### some text (then press Enter) → wrapped in <h3>...</h3>"
+                ></textarea>
+            </section>
+
+            <!-- 6. GENERATED CODE WINDOW (VERY BOTTOM) -->
+            <section class="panel code-panel" id="codePanel" aria-label="Generated Code">
+                <div class="panel-header">
+                    <div class="panel-title-group">
+                        <span class="panel-title">Template Code</span>
+                    </div>
+                    <div class="code-meta-right">
+                        <span class="char-counter" id="charCounter">0 / 5750</span>
+                        <button type="button" class="copy-btn" id="copyCodeBtn">Copy Code</button>
+                    </div>
+                </div>
+
+                <div class="limit-warning-drawer" id="limitWarningDrawer">
+                    <div class="limit-warning-inner">
+                        <p class="limit-warning">
+                            Character limit exceeded! Please trim your text to stay within 5,750 characters.
+                        </p>
+                    </div>
+                </div>
+
+                <textarea id="codeOutput" class="code-output" readonly spellcheck="false"></textarea>
+            </section>
+        </main>
+
+        <!-- CUSTOM DROPDOWN MODAL -->
+        <div class="modal-backdrop" id="dropdownModal">
+            <div class="modal-sheet" role="dialog" aria-modal="true">
+                <div class="modal-header">
+                    <span class="modal-title" id="dropdownModalTitle">Select Option</span>
+                    <button type="button" class="modal-close-x" id="dropdownCloseBtn">×</button>
+                </div>
+                <div class="modal-body" id="dropdownModalList"></div>
+            </div>
+        </div>
+
+        <!-- CUSTOM HEX COLOR PICKER MODAL -->
+        <div class="modal-backdrop" id="colorPickerModal">
+            <div class="modal-sheet" role="dialog" aria-modal="true">
+                <div class="modal-header">
+                    <span class="modal-title" id="cpModalTitle">Color Picker</span>
+                    <button type="button" class="modal-close-x" id="cpCloseX">×</button>
+                </div>
+                <div class="modal-body">
+                    <div class="cp-shades" id="cpShadesRow"></div>
+
+                    <div class="cp-sv-box" id="cpSvBox">
+                        <div class="cp-sv-cursor" id="cpSvCursor"></div>
+                    </div>
+
+                    <div class="cp-bar-wrap">
+                        <span class="field-label">Hue</span>
+                        <div class="cp-hue-bar" id="cpHueBar">
+                            <div class="cp-bar-thumb" id="cpHueThumb"></div>
+                        </div>
+                    </div>
+
+                    <div class="cp-bar-wrap">
+                        <div class="field-label-row">
+                            <span class="field-label">Opacity</span>
+                            <span class="cp-alpha-badge" id="cpAlphaPct">100%</span>
+                        </div>
+                        <div class="cp-alpha-bar" id="cpAlphaBar">
+                            <div class="cp-alpha-grad" id="cpAlphaGrad"></div>
+                            <div class="cp-bar-thumb" id="cpAlphaThumb"></div>
+                        </div>
+                    </div>
+
+                    <div class="cp-hex-row">
+                        <div class="cp-preview-dot"><div class="cp-preview-dot-fill" id="cpPreviewFill"></div></div>
+                        <input
+                            type="text"
+                            class="cp-hex-input"
+                            id="cpHexInput"
+                            maxlength="9"
+                            placeholder="#38BDF8FF"
+                            spellcheck="false"
+                        />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="mini-btn" id="cpCancelBtn">Cancel Changes</button>
+                    <button type="button" class="copy-btn" id="cpApplyBtn">Apply Changes</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- CUSTOM ALERT / CONFIRM DIALOG -->
+        <div class="modal-backdrop" id="alertModal">
+            <div class="modal-sheet" role="dialog" aria-modal="true">
+                <div class="modal-header">
+                    <span class="modal-title" id="alertModalTitle">Notice</span>
+                    <button type="button" class="modal-close-x" id="alertCloseX">×</button>
+                </div>
+                <div class="modal-body">
+                    <p id="alertModalMsg" style="font-size: 13.5px; color: #e2e8f0; line-height: 1.5"></p>
+                </div>
+                <div class="modal-footer" id="alertModalFooter"></div>
+            </div>
+        </div>
+
+        <!-- SIDEBAR COMING-SOON TOAST BANNER (SEPARATE FROM #alertModal) -->
+        <div class="sidebar-toast-banner" id="sidebarToastBanner" role="status" aria-live="polite"></div>
+     
+        <!-- Core-->
+        <script src="./Javascript/Greeting-Designer/Core.js"></script>
+
+        <!-- Live Preview-->
+        <script src="./Javascript/Greeting-Designer/Live-Preview.js"></script>
+
+        <!-- Templates-->
+        <script src="./Javascript/Greeting-Designer/Templates.js"></script>
+
+        <!-- Formatter-->
+        <script src="./Javascript/Greeting-Designer/Formatter.js"></script>
+
+        <!-- Styling Studio -->
+        <script src="./Javascript/Greeting-Designer/Styling-Studio.js"></script>
+
+        <!-- text style styling studio module-->
+        <script src="./Javascript/Greeting-Designer/Text-Style-Styling-Studio-Module.js"></script>
+
+        <!-- background fx styling studio module-->
+        <script src="./Javascript/Greeting-Designer/Background-Fx-Styling-Studio-Module.js"></script>
+
+        <!-- sidebar module blocker -->
+        <script src="./Javascript/Greeting-Designer/sidebar-module-blocker.js"></script>
+
+        <!-- combiner -->
+        <script>
+            window.GD.init();
+        </script>
+    </body>
+</html>
