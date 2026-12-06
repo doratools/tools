@@ -25,8 +25,7 @@
             --text-secondary: #94a3b8;
             --text-muted: #64748b;
             --header-height: 60px;
-            --hz-rate: 60;
-            --anim-dur: 420ms;
+            --anim-dur: 380ms;
             --anim-ease: cubic-bezier(0.22, 1, 0.36, 1);
             --shell-max-w: 1200px;
             --gallery-card-max-w: 880px;
@@ -146,7 +145,7 @@
             font-weight: 700;
         }
 
-        /* ================= STRICTLY VERTICAL GALLERY MODULES (NOTICEABLE ANIMATIONS) ================= */
+        /* ================= STRICTLY VERTICAL GALLERY MODULES ================= */
         .gallery-wrapper {
             width: 100%;
             max-width: var(--gallery-card-max-w);
@@ -743,7 +742,7 @@
                 </svg>
             </label>
             <div class="logo-frame">
-                <img src="https://cdn.jsdelivr.net/gh/doratools/tools@main/Assets/Logo.webp" alt="DoraTools Logo" decoding="async" />
+                <img src="./Assets/Logo.webp" alt="DoraTools Logo" decoding="async" />
             </div>
             <div class="brand-text-wrap">
                 <h1 class="brand-name">DoraTools</h1>
@@ -755,7 +754,7 @@
                 <span>Dora on Joyland</span>
                 <span aria-hidden="true">&#8599;</span>
             </a>
-            <span class="hz-pill" id="hzBadge">60Hz</span>
+            <span class="hz-pill" id="hzBadge">Native</span>
         </div>
     </header>
 
@@ -767,7 +766,7 @@
         <div class="sidebar-header">
             <div class="sidebar-brand">
                 <div class="sidebar-logo-box">
-                    <img src="https://cdn.jsdelivr.net/gh/doratools/tools@main/Assets/Logo.webp" alt="DoraTools" decoding="async" />
+                    <img src="./Assets/Logo.webp" alt="DoraTools" decoding="async" />
                 </div>
                 <span class="sidebar-title">DoraTools Navigation</span>
             </div>
@@ -785,12 +784,12 @@
                 <span>Dora's Music Player</span>
                 <span class="nav-badge live">Live</span>
             </a>
-            <a href="./Greeting-Designer.html" class="nav-item is-soon" data-soon="Greeting Designer">
+            <a href="./greeting-designer" class="nav-item is-soon" data-soon="Greeting Designer">
                 <span>Greeting Designer</span>
                 <span class="nav-badge soon">Soon</span>
             </a>
-            <a href="./UI-Redesigner.html" class="nav-item is-soon" data-soon="Joyland UI Redesigner">
-                <span>Joyland UI Redesigner</span>
+            <a href="./ui-redesigner" class="nav-item is-soon" data-soon="Joyland UI Redesigner">
+                <span>UI Redesigner</span>
                 <span class="nav-badge soon">Soon</span>
             </a>
 
@@ -813,7 +812,7 @@
         <section class="purpose-panel" aria-label="About DoraTools">
             <div class="purpose-header">
                 <div class="hero-logo-card">
-                    <img src="https://cdn.jsdelivr.net/gh/doratools/tools@main/Assets/Logo.webp" alt="DoraTools Mascot Logo" decoding="async" />
+                    <img src="./Assets/Logo.webp" alt="DoraTools Mascot Logo" decoding="async" />
                 </div>
                 <div class="purpose-title-group">
                     <h2>Craft Unforgettable Joyland Experiences</h2>
@@ -873,7 +872,7 @@
                     <span class="coming-soon-ribbon">Coming Soon</span>
                     <div class="module-content">
                         <div class="module-title-row">
-                            <h3 class="module-title">Joyland UI Redesigner</h3>
+                            <h3 class="module-title">UI Redesigner</h3>
                             <span class="module-arrow">Coming Soon</span>
                         </div>
                         <p class="module-desc">
@@ -910,85 +909,7 @@
             "use strict";
 
             // =========================================================================
-            // 1. ADAPTIVE REFRESH-RATE ENGINE (Minimum 60Hz, Maximum 90Hz)
-            // =========================================================================
-            const hzBadge = document.getElementById("hzBadge");
-            const MotionEngine = {
-                targetHz: 60,
-                measuredHz: 60,
-                frameMs: 1000 / 60,
-
-                applyHz(hz) {
-                    const clampedHz = hz >= 82 ? 90 : 60;
-                    this.targetHz = clampedHz;
-                    this.frameMs = 1000 / clampedHz;
-
-                    // At 90Hz, frame budget is ~11.11ms vs ~16.67ms at 60Hz
-                    const durMs = clampedHz === 90 ? 360 : 420;
-                    const rootStyle = document.documentElement.style;
-                    rootStyle.setProperty("--hz-rate", String(clampedHz));
-                    rootStyle.setProperty("--anim-dur", `${durMs}ms`);
-                    document.documentElement.dataset.hz = String(clampedHz);
-
-                    if (hzBadge) {
-                        hzBadge.textContent = `${clampedHz}Hz`;
-                        hzBadge.dataset.hz = String(clampedHz);
-                    }
-                },
-
-                detectDisplayHz() {
-                    this.applyHz(60);
-
-                    const deltas = [];
-                    let prevNow = null;
-                    const sampleStart = performance.now();
-                    const sampleWindowMs = 700;
-
-                    const step = (now) => {
-                        if (document.hidden) {
-                            prevNow = now;
-                            requestAnimationFrame(step);
-                            return;
-                        }
-
-                        if (prevNow !== null) {
-                            const dt = now - prevNow;
-                            // Ignore vsync hiccups > 40ms or tiny sub-3ms duplicate callbacks
-                            if (dt >= 3 && dt <= 40) {
-                                deltas.push(dt);
-                            }
-                        }
-                        prevNow = now;
-
-                        if (now - sampleStart < sampleWindowMs || deltas.length < 18) {
-                            requestAnimationFrame(step);
-                            return;
-                        }
-
-                        // Drop first 2 warm-up deltas and use median frame interval for stability
-                        const usable = deltas.length > 4 ? deltas.slice(2) : deltas;
-                        const sorted = usable.slice().sort((a, b) => a - b);
-                        const mid = Math.floor(sorted.length / 2);
-                        const medianDt = sorted.length % 2 === 0
-                            ? (sorted[mid - 1] + sorted[mid]) / 2
-                            : sorted[mid];
-
-                        const rawHz = medianDt > 0 ? 1000 / medianDt : 60;
-                        this.measuredHz = Math.round(rawHz * 10) / 10;
-
-                        // Minimum 60Hz, maximum 90Hz when display supports >= 82Hz
-                        this.applyHz(this.measuredHz >= 82 ? 90 : 60);
-                    };
-
-                    requestAnimationFrame(step);
-                }
-            };
-
-            MotionEngine.detectDisplayHz();
-            window.DoraRefreshRate = MotionEngine;
-
-            // =========================================================================
-            // 2. PURE-CSS SIDEBAR SYNC HELPERS (ESCAPE & LINK CLOSE)
+            // 1. PURE-CSS SIDEBAR SYNC HELPERS (ESCAPE & LINK CLOSE)
             // =========================================================================
             const sidebarToggle = document.getElementById("sidebar-toggle");
             const navHome = document.getElementById("navHome");
@@ -1014,17 +935,19 @@
             });
 
             // =========================================================================
-            // 3. NOTICEABLE GALLERY CARD ENTRANCE & INTERACTION MOTION
+            // 2. NATIVE REFRESH-RATE GALLERY CARD ENTRANCE
             // =========================================================================
             const moduleCards = Array.from(document.querySelectorAll(".module-card"));
-            moduleCards.forEach((card, idx) => {
-                setTimeout(() => {
-                    card.classList.add("in-view");
-                }, 80 + idx * 110);
+            requestAnimationFrame(() => {
+                moduleCards.forEach((card, idx) => {
+                    setTimeout(() => {
+                        requestAnimationFrame(() => card.classList.add("in-view"));
+                    }, 80 + idx * 110);
+                });
             });
 
             // =========================================================================
-            // 4. COMING SOON TOAST NOTIFICATION
+            // 3. COMING SOON TOAST NOTIFICATION
             // =========================================================================
             const toastBanner = document.getElementById("toastBanner");
             let toastTimer = null;
