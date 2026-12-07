@@ -29,7 +29,6 @@
             --anim-ease: cubic-bezier(0.22, 1, 0.36, 1);
             --shell-max-w: 1200px;
             --gallery-card-max-w: 880px;
-            --brand-gradient: linear-gradient(135deg, #ffffff 15%, var(--accent-lavender) 55%, var(--accent-cyan) 100%);
         }
 
         * {
@@ -50,14 +49,16 @@
         html, body {
             background-color: var(--bg-main);
             color: var(--text-primary);
+            font-size: 1rem;
             min-height: 100vh;
             line-height: 1.5;
             overflow-x: hidden;
             -webkit-font-smoothing: antialiased;
         }
 
-        .gradient-heading-text {
-            background: var(--brand-gradient);
+        /* Vivid gradient treatment on DoraTools brand title */
+        .top-brand-bar .brand-name {
+            background: linear-gradient(115deg, #ffffff 0%, var(--accent-lavender) 42%, var(--accent-cyan) 78%, var(--accent-violet) 100%);
             -webkit-background-clip: text;
             background-clip: text;
             -webkit-text-fill-color: transparent;
@@ -130,12 +131,9 @@
         .purpose-title-group h2 {
             font-size: 1.25rem;
             font-weight: 800;
+            color: var(--accent-lavender);
             margin-bottom: 3px;
             line-height: 1.28;
-            background: var(--brand-gradient);
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
         }
 
         .purpose-tag {
@@ -179,10 +177,7 @@
             font-weight: 800;
             text-transform: uppercase;
             letter-spacing: 0.9px;
-            background: var(--brand-gradient);
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
+            color: var(--accent-lavender);
         }
 
         .gallery-section-count {
@@ -442,10 +437,7 @@
         .profile-heading {
             font-size: 1.08rem;
             font-weight: 800;
-            background: var(--brand-gradient);
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
+            color: var(--accent-lavender);
         }
 
         .profile-desc {
@@ -890,7 +882,7 @@
                     <span class="coming-soon-ribbon">Coming Soon</span>
                     <div class="module-content">
                         <div class="module-title-row">
-                            <h3 class="module-title">UI Redesigner</h3>
+                            <h3 class="module-title">Joyland UI Redesigner</h3>
                             <span class="module-arrow">Coming Soon</span>
                         </div>
                         <p class="module-desc">
