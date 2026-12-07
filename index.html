@@ -29,6 +29,7 @@
             --anim-ease: cubic-bezier(0.22, 1, 0.36, 1);
             --shell-max-w: 1200px;
             --gallery-card-max-w: 880px;
+            --brand-gradient: linear-gradient(135deg, #ffffff 15%, var(--accent-lavender) 55%, var(--accent-cyan) 100%);
         }
 
         * {
@@ -40,6 +41,7 @@
         }
 
         html {
+            font-size: 16px;
             scroll-behavior: auto;
             text-size-adjust: 100%;
             -webkit-text-size-adjust: 100%;
@@ -52,6 +54,13 @@
             line-height: 1.5;
             overflow-x: hidden;
             -webkit-font-smoothing: antialiased;
+        }
+
+        .gradient-heading-text {
+            background: var(--brand-gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
         }
 
         /* ================= MAIN CONTENT SHELL (MAX 1200PX) ================= */
@@ -121,9 +130,12 @@
         .purpose-title-group h2 {
             font-size: 1.25rem;
             font-weight: 800;
-            color: var(--accent-lavender);
             margin-bottom: 3px;
             line-height: 1.28;
+            background: var(--brand-gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
         }
 
         .purpose-tag {
@@ -167,7 +179,10 @@
             font-weight: 800;
             text-transform: uppercase;
             letter-spacing: 0.9px;
-            color: var(--accent-lavender);
+            background: var(--brand-gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
         }
 
         .gallery-section-count {
@@ -427,7 +442,10 @@
         .profile-heading {
             font-size: 1.08rem;
             font-weight: 800;
-            color: var(--accent-lavender);
+            background: var(--brand-gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
         }
 
         .profile-desc {
@@ -849,7 +867,7 @@
                     </div>
                 </a>
 
-                <!-- 2. GREETING DESIGNER (GREYED OUT + COMING SOON) -->
+                <!-- 2. GREETING DESIGNER (ACTIVE) -->
                 <a href="./greeting-designer" class="module-card">
                     <div class="module-bg" style="background-image: url('./Assets/Greeting-Designer.webp'), linear-gradient(135deg, #271f3d, #0f1320);"></div>
                     <div class="module-scrim"></div>
