@@ -120,8 +120,12 @@
     font-size: 1.12rem;
     font-weight: 800;
     letter-spacing: 0.2px;
+    display: inline-block;
     background: linear-gradient(135deg, #ffffff 15%, var(--accent-lavender) 55%, var(--accent-cyan) 100%);
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
     -webkit-background-clip: text;
+    background-clip: text;
     -webkit-text-fill-color: transparent;
     line-height: 1.15;
     white-space: nowrap;
