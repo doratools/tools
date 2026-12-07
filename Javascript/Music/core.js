@@ -1873,7 +1873,7 @@ document.querySelectorAll(".embed-btn").forEach((btn) =>
     btn.addEventListener("click", () => {
         const currentOrigin = window.location.origin;
         const activeVid = videoId || "dQw4w9WgXcQ";
-        const embedCode = `<div style="width:100%;overflow:hidden;"><iframe allow="autoplay; encrypted-media" src="${currentOrigin}/Dora/?v=${activeVid}&ap=1&vol=100" style="display:block;width:100.5%;height:75px;border:none;margin-left:-0.25%;"></iframe></div>`;
+        const embedCode = `<div style="width:100%;overflow:hidden;"><iframe allow="autoplay; encrypted-media" src="${currentOrigin}/tools/music?v=${activeVid}&ap=1&vol=100" style="display:block;width:100.5%;height:75px;border:none;margin-left:-0.25%;"></iframe></div>`;
         showAlert("Embed Code", "Copy the code below to embed this track into your project.", true, embedCode);
     })
 );
