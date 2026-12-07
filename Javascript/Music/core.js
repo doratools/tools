@@ -1587,7 +1587,7 @@ function makeSortable(container, itemSel, onDone) {
     container.addEventListener("contextmenu", (e) => e.preventDefault());
 }
 
-const FOLDER_IMAGES = { liked: "", saved: "", playlists: "" };
+const FOLDER_IMAGES = { liked: "./Assets/Likes.webp", saved: "./Assets/Saved.webp", playlists: "./Assets/Playlists.webp" };
 let feedView = null,
     editing = false,
     editName = "";
