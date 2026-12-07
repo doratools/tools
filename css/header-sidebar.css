@@ -116,7 +116,7 @@
     min-width: 0;
 }
 
-.brand-name {
+.top-brand-bar .brand-name {
     font-size: 1.12rem;
     font-weight: 800;
     letter-spacing: 0.2px;
