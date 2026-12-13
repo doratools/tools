@@ -44,13 +44,5 @@
                         closeSidebar();
                         showSidebarToast(`${toolName} is currently under construction — coming soon!`);
                     });
-                document.querySelectorAll("#sidebarDrawer .is-planned, #sidebarDrawer [data-planned]").forEach((link) => {
-                    link.setAttribute("aria-disabled", "true");
-                    link.addEventListener("click", (e) => {
-                        e.preventDefault();
-                        const toolName = link.getAttribute("data-planned") || link.textContent.trim() || "This module";
-                        closeSidebar();
-                        showSidebarToast(`${toolName} is planned for a future update! Development yet to begin`);
-                    });
                 });
             })();
