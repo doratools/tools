@@ -189,70 +189,79 @@
 
     <script>
         (function () {
-            "use strict";
+    "use strict";
 
-            // =========================================================================
-            // 1. PURE-CSS SIDEBAR SYNC HELPERS (ESCAPE & LINK CLOSE)
-            // =========================================================================
-            const sidebarToggle = document.getElementById("sidebar-toggle");
-            const navHome = document.getElementById("navHome");
+    // =========================================================================
+    // 1. PURE-CSS SIDEBAR SYNC HELPERS (ESCAPE & LINK CLOSE)
+    // =========================================================================
+    const sidebarToggle = document.getElementById("sidebar-toggle");
+    const navHome = document.getElementById("navHome");
 
-            function uncheckSidebar() {
-                if (sidebarToggle && sidebarToggle.checked) {
-                    sidebarToggle.checked = false;
-                }
-            }
+    function uncheckSidebar() {
+        if (sidebarToggle && sidebarToggle.checked) {
+            sidebarToggle.checked = false;
+        }
+    }
 
-            if (navHome) {
-                navHome.addEventListener("click", (e) => {
-                    e.preventDefault();
-                    uncheckSidebar();
-                    window.scrollTo({ top: 0, behavior: "smooth" });
-                });
-            }
+    if (navHome) {
+        navHome.addEventListener("click", (e) => {
+            e.preventDefault();
+            uncheckSidebar();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+    }
 
-            document.addEventListener("keydown", (e) => {
-                if (e.key === "Escape") {
-                    uncheckSidebar();
-                }
-            });
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+            uncheckSidebar();
+        }
+    });
 
-            // =========================================================================
-            // 2. NATIVE REFRESH-RATE GALLERY CARD ENTRANCE
-            // =========================================================================
-            const moduleCards = Array.from(document.querySelectorAll(".module-card"));
-            requestAnimationFrame(() => {
-                moduleCards.forEach((card, idx) => {
-                    setTimeout(() => {
-                        requestAnimationFrame(() => card.classList.add("in-view"));
-                    }, 80 + idx * 110);
-                });
-            });
+    // =========================================================================
+    // 2. NATIVE REFRESH-RATE GALLERY CARD ENTRANCE
+    // =========================================================================
+    const moduleCards = Array.from(document.querySelectorAll(".module-card"));
+    requestAnimationFrame(() => {
+        moduleCards.forEach((card, idx) => {
+            setTimeout(() => {
+                requestAnimationFrame(() => card.classList.add("in-view"));
+            }, 80 + idx * 110);
+        });
+    });
 
-            // =========================================================================
-            // 3. COMING SOON TOAST NOTIFICATION
-            // =========================================================================
-            const toastBanner = document.getElementById("toastBanner");
-            let toastTimer = null;
+    // =========================================================================
+    // 3. COMING SOON & PLANNED TOAST NOTIFICATIONS
+    // =========================================================================
+    const toastBanner = document.getElementById("toastBanner");
+    let toastTimer = null;
 
-            function showToast(msg) {
-                toastBanner.textContent = msg;
-                toastBanner.classList.add("show");
-                clearTimeout(toastTimer);
-                toastTimer = setTimeout(() => {
-                    toastBanner.classList.remove("show");
-                }, 2500);
-            }
+    function showToast(msg) {
+        toastBanner.textContent = msg;
+        toastBanner.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+            toastBanner.classList.remove("show");
+        }, 2500);
+    }
 
-            document.querySelectorAll("[data-soon]").forEach((el) => {
-                el.addEventListener("click", (e) => {
-                    e.preventDefault();
-                    const toolName = el.getAttribute("data-soon") || "This module";
-                    uncheckSidebar();
-                    showToast(`${toolName} is currently under construction — coming soon!`);
-                });
-            });
-        })();
+    document.querySelectorAll("[data-soon]").forEach((el) => {
+        el.addEventListener("click", (e) => {
+            e.preventDefault();
+            const toolName = el.getAttribute("data-soon") || "This module";
+            uncheckSidebar();
+            showToast(`${toolName} is currently under construction — coming soon!`);
+        });
+    });
+
+    document.querySelectorAll("[data-planned]").forEach((el) => {
+        el.addEventListener("click", (e) => {
+            e.preventDefault();
+            const toolName = el.getAttribute("data-planned") || "This module";
+            uncheckSidebar();
+            showToast(`${toolName} is planned for a future update! Development not started yet`);
+        });
+    });
+})();
     </script>
 </body>
 </html>
