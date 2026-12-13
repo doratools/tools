@@ -280,6 +280,24 @@ body {
     transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+.planned-ribbon {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    z-index: 3;
+    background: var(--badge-planned-bg);
+    border: 1px solid var(--badge-planned-border);
+    color: var(--badge-planned-color);
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    transform: translate3d(0, 0, 0);
+    transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 .live-ribbon {
     position: absolute;
     top: 12px;
@@ -302,7 +320,8 @@ body {
 }
 
 .module-card:hover .live-ribbon,
-.module-card:hover .coming-soon-ribbon {
+.module-card:hover .coming-soon-ribbon,
+.module-card:hover .planned-ribbon {
     transform: translate3d(3px, 0, 0);
 }
 
@@ -667,6 +686,7 @@ body {
         max-height: 495px;
     }
     .coming-soon-ribbon,
+    .planned-ribbon,
     .live-ribbon {
         top: 14px;
         left: 14px;
