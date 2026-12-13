@@ -65,6 +65,15 @@
             showSoonToast(`${toolName} is currently under construction — coming soon!`);
         });
     });
+    document.querySelectorAll("#sidebarDrawer .is-soon, #sidebarDrawer [data-soon]").forEach((el) => {
+        el.setAttribute("aria-disabled", "true");
+        el.addEventListener("click", (e) => {
+            e.preventDefault();
+            const toolName = el.getAttribute("data-soon") || el.textContent.trim() || "This module";
+            closeSidebar();
+            showSoonToast(`${toolName} is planned for future updates — Development yet to begin`);
+        });
+    });
 
     document.addEventListener("keydown", (e) => {
         if (e.key === "Escape") {
