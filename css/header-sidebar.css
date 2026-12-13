@@ -21,6 +21,9 @@
             --anim-ease: cubic-bezier(0.22, 1, 0.36, 1);
             --shell-max-w: 1200px;
             --gallery-card-max-w: 880px;
+            --badge-planned-bg: rgba(244, 63, 94, 0.14);
+            --badge-planned-color: #fda4af;
+            --badge-planned-border: rgba(244, 63, 94, 0.34);
 }
 /* Hidden checkbox driving pure CSS open/close state */
 .sidebar-toggle-input {
@@ -363,11 +366,6 @@
     color: var(--text-secondary);
 }
 
-.nav-item.is-planned {
-    color: var(--accent-lavender);
-    opacity: 0.88;
-}
-
 .nav-item.profile-link {
     background: rgba(167, 139, 250, 0.08);
     border-color: rgba(167, 139, 250, 0.24);
@@ -402,9 +400,9 @@
 }
 
 .nav-badge.planned {
-    background: rgba(167, 139, 250, 0.14);
-    color: var(--accent-lavender);
-    border: 1px solid rgba(167, 139, 250, 0.34);
+    background: var(--badge-planned-bg);
+    color: var(--badge-planned-color);
+    border: 1px solid var(--badge-planned-border);
 }
 
 .sidebar-footer {
