@@ -75,6 +75,14 @@
                 <span>UI Redesigner</span>
                 <span class="nav-badge soon">Soon</span>
             </a>
+            <a href="./bot-profile-previewer" class="nav-item is-soon" data-soon="Joyland Bot Profile Previewer">
+                <span>Joyland Bot Profile Previewer</span>
+                <span class="nav-badge soon">Soon</span>
+            </a>
+            <a href="./joyland-guide" class="nav-item is-planned" data-planned="Joyland Detailed Guide for newcomers">
+                <span>Joyland Detailed Guide for newcomers</span>
+                <span class="nav-badge soon">Planned</span>
+            </a>
 
             <div class="sidebar-section-label">Creator Profile</div>
             <a href="https://www.joyland.ai/profile/LEgoow" target="_blank" rel="noopener noreferrer" class="nav-item profile-link">
@@ -111,7 +119,7 @@
         <div class="gallery-wrapper">
             <div class="gallery-section-head">
                 <span class="gallery-section-title">Creator Modules</span>
-                <span class="gallery-section-count">3 Tools</span>
+                <span class="gallery-section-count">5 Tools</span>
             </div>
 
             <section class="modules-gallery" aria-label="Creator Modules Gallery">
@@ -164,6 +172,38 @@
                     </div>
                 </a>
 
+                <!-- 4. BOT PROFILE PREVIEWER (GREYED OUT + COMING SOON) -->
+                <a href="./bot-profile-previewer" class="module-card coming-soon" data-soon="Joyland Bot Profile Previewer">
+                    <div class="module-bg" style="background-image: radial-gradient(circle at 70% 25%, rgba(226, 210, 255, 0.28), transparent 55%), linear-gradient(135deg, #1d1b38, #0f1320);"></div>
+                    <div class="module-scrim"></div>
+                    <span class="coming-soon-ribbon">Coming Soon</span>
+                    <div class="module-content">
+                        <div class="module-title-row">
+                            <h3 class="module-title">Joyland Bot Profile Previewer</h3>
+                            <span class="module-arrow">Coming Soon</span>
+                        </div>
+                        <p class="module-desc">
+                            Preview character profile cards, cover artwork framing, and GIF/WebP media before publishing.
+                        </p>
+                    </div>
+                </a>
+
+                <!-- 5. JOYLAND DETAILED GUIDE FOR NEWCOMERS (GREYED OUT + PLANNED) -->
+                <a href="./joyland-guide" class="module-card coming-soon" data-planned="Joyland Detailed Guide for newcomers">
+                    <div class="module-bg" style="background-image: radial-gradient(circle at 25% 30%, rgba(167, 139, 250, 0.32), transparent 55%), linear-gradient(135deg, #162038, #0f1320);"></div>
+                    <div class="module-scrim"></div>
+                    <span class="coming-soon-ribbon">Planned</span>
+                    <div class="module-content">
+                        <div class="module-title-row">
+                            <h3 class="module-title">Joyland Detailed Guide for newcomers</h3>
+                            <span class="module-arrow">Planned</span>
+                        </div>
+                        <p class="module-desc">
+                            Step-by-step walkthroughs covering character setup, greetings, styling basics, and creator workflows.
+                        </p>
+                    </div>
+                </a>
+
             </section>
         </div>
 
@@ -189,79 +229,79 @@
 
     <script>
         (function () {
-    "use strict";
+            "use strict";
 
-    // =========================================================================
-    // 1. PURE-CSS SIDEBAR SYNC HELPERS (ESCAPE & LINK CLOSE)
-    // =========================================================================
-    const sidebarToggle = document.getElementById("sidebar-toggle");
-    const navHome = document.getElementById("navHome");
+            // =========================================================================
+            // 1. PURE-CSS SIDEBAR SYNC HELPERS (ESCAPE & LINK CLOSE)
+            // =========================================================================
+            const sidebarToggle = document.getElementById("sidebar-toggle");
+            const navHome = document.getElementById("navHome");
 
-    function uncheckSidebar() {
-        if (sidebarToggle && sidebarToggle.checked) {
-            sidebarToggle.checked = false;
-        }
-    }
+            function uncheckSidebar() {
+                if (sidebarToggle && sidebarToggle.checked) {
+                    sidebarToggle.checked = false;
+                }
+            }
 
-    if (navHome) {
-        navHome.addEventListener("click", (e) => {
-            e.preventDefault();
-            uncheckSidebar();
-            window.scrollTo({ top: 0, behavior: "smooth" });
-        });
-    }
+            if (navHome) {
+                navHome.addEventListener("click", (e) => {
+                    e.preventDefault();
+                    uncheckSidebar();
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                });
+            }
 
-    document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape") {
-            uncheckSidebar();
-        }
-    });
+            document.addEventListener("keydown", (e) => {
+                if (e.key === "Escape") {
+                    uncheckSidebar();
+                }
+            });
 
-    // =========================================================================
-    // 2. NATIVE REFRESH-RATE GALLERY CARD ENTRANCE
-    // =========================================================================
-    const moduleCards = Array.from(document.querySelectorAll(".module-card"));
-    requestAnimationFrame(() => {
-        moduleCards.forEach((card, idx) => {
-            setTimeout(() => {
-                requestAnimationFrame(() => card.classList.add("in-view"));
-            }, 80 + idx * 110);
-        });
-    });
+            // =========================================================================
+            // 2. NATIVE REFRESH-RATE GALLERY CARD ENTRANCE
+            // =========================================================================
+            const moduleCards = Array.from(document.querySelectorAll(".module-card"));
+            requestAnimationFrame(() => {
+                moduleCards.forEach((card, idx) => {
+                    setTimeout(() => {
+                        requestAnimationFrame(() => card.classList.add("in-view"));
+                    }, 80 + idx * 110);
+                });
+            });
 
-    // =========================================================================
-    // 3. COMING SOON & PLANNED TOAST NOTIFICATIONS
-    // =========================================================================
-    const toastBanner = document.getElementById("toastBanner");
-    let toastTimer = null;
+            // =========================================================================
+            // 3. COMING SOON & PLANNED TOAST NOTIFICATIONS
+            // =========================================================================
+            const toastBanner = document.getElementById("toastBanner");
+            let toastTimer = null;
 
-    function showToast(msg) {
-        toastBanner.textContent = msg;
-        toastBanner.classList.add("show");
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => {
-            toastBanner.classList.remove("show");
-        }, 2500);
-    }
+            function showToast(msg) {
+                toastBanner.textContent = msg;
+                toastBanner.classList.add("show");
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    toastBanner.classList.remove("show");
+                }, 2500);
+            }
 
-    document.querySelectorAll("[data-soon]").forEach((el) => {
-        el.addEventListener("click", (e) => {
-            e.preventDefault();
-            const toolName = el.getAttribute("data-soon") || "This module";
-            uncheckSidebar();
-            showToast(`${toolName} is currently under construction — coming soon!`);
-        });
-    });
+            document.querySelectorAll("[data-soon]").forEach((el) => {
+                el.addEventListener("click", (e) => {
+                    e.preventDefault();
+                    const toolName = el.getAttribute("data-soon") || "This module";
+                    uncheckSidebar();
+                    showToast(`${toolName} is currently under construction — coming soon!`);
+                });
+            });
 
-    document.querySelectorAll("[data-planned]").forEach((el) => {
-        el.addEventListener("click", (e) => {
-            e.preventDefault();
-            const toolName = el.getAttribute("data-planned") || "This module";
-            uncheckSidebar();
-            showToast(`${toolName} is planned for a future update! Development not started yet`);
-        });
-    });
-})();
+            document.querySelectorAll("[data-planned]").forEach((el) => {
+                el.addEventListener("click", (e) => {
+                    e.preventDefault();
+                    const toolName = el.getAttribute("data-planned") || "This module";
+                    uncheckSidebar();
+                    showToast(`${toolName} is planned for a future update! Development not started yet`);
+                });
+            });
+        })();
     </script>
 </body>
 </html>
