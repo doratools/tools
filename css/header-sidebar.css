@@ -363,6 +363,11 @@
     color: var(--text-secondary);
 }
 
+.nav-item.is-planned {
+    color: var(--accent-lavender);
+    opacity: 0.88;
+}
+
 .nav-item.profile-link {
     background: rgba(167, 139, 250, 0.08);
     border-color: rgba(167, 139, 250, 0.24);
@@ -394,6 +399,12 @@
     background: rgba(148, 163, 184, 0.12);
     color: var(--text-secondary);
     border: 1px solid rgba(148, 163, 184, 0.24);
+}
+
+.nav-badge.planned {
+    background: rgba(167, 139, 250, 0.14);
+    color: var(--accent-lavender);
+    border: 1px solid rgba(167, 139, 250, 0.34);
 }
 
 .sidebar-footer {
