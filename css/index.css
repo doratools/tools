@@ -19,6 +19,9 @@
     --anim-ease: cubic-bezier(0.22, 1, 0.36, 1);
     --shell-max-w: 1200px;
     --gallery-card-max-w: 880px;
+    --badge-planned-bg: rgba(244, 63, 94, 0.14);
+    --badge-planned-color: #fda4af;
+    --badge-planned-border: rgba(244, 63, 94, 0.34);
 }
 
 * {
