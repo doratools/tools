@@ -43,7 +43,7 @@
         }
     }
 
-    function showSoonToast(message) {
+    function showToast(message) {
         const banner = ensureToastBanner();
         banner.textContent = message;
         banner.style.opacity = "1";
@@ -56,23 +56,32 @@
         }, 2500);
     }
 
+    function blockNavigation(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+    }
+
     document.querySelectorAll("#sidebarDrawer .is-soon, #sidebarDrawer [data-soon]").forEach((el) => {
         el.setAttribute("aria-disabled", "true");
+        el.addEventListener("auxclick", blockNavigation, true);
         el.addEventListener("click", (e) => {
-            e.preventDefault();
+            blockNavigation(e);
             const toolName = el.getAttribute("data-soon") || el.textContent.trim() || "This module";
             closeSidebar();
-            showSoonToast(`${toolName} is currently under construction — coming soon!`);
-        });
+            showToast(`${toolName} is currently under construction — coming soon!`);
+        }, true);
     });
-    document.querySelectorAll("#sidebarDrawer .is-soon, #sidebarDrawer [data-soon]").forEach((el) => {
+
+    document.querySelectorAll("#sidebarDrawer .is-planned, #sidebarDrawer [data-planned]").forEach((el) => {
         el.setAttribute("aria-disabled", "true");
+        el.addEventListener("auxclick", blockNavigation, true);
         el.addEventListener("click", (e) => {
-            e.preventDefault();
-            const toolName = el.getAttribute("data-soon") || el.textContent.trim() || "This module";
+            blockNavigation(e);
+            const toolName = el.getAttribute("data-planned") || el.textContent.trim() || "This module";
             closeSidebar();
-            showSoonToast(`${toolName} is planned for future updates — Development yet to begin`);
-        });
+            showToast(`${toolName} is planned for a future update! Development not started yet`);
+        }, true);
     });
 
     document.addEventListener("keydown", (e) => {
