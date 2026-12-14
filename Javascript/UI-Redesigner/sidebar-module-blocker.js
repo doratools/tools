@@ -68,6 +68,15 @@
         e.stopImmediatePropagation();
     }
 
+    const navUIRedesigner = document.getElementById("navUIRedesigner");
+    if (navUIRedesigner) {
+        navUIRedesigner.addEventListener("click", (e) => {
+            e.preventDefault();
+            closeSidebar();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+    }
+
     document.querySelectorAll(".is-soon, [data-soon]").forEach((el) => {
         el.setAttribute("aria-disabled", "true");
         el.addEventListener("auxclick", blockNavigation, true);
@@ -75,7 +84,7 @@
             blockNavigation(e);
             const toolName = el.getAttribute("data-soon") || el.textContent.trim() || "This module";
             closeSidebar();
-            showToast(`${toolName} is currently under Development — coming soon!`);
+            showToast(`${toolName} is currently under construction — coming soon!`);
         }, true);
     });
 
@@ -86,7 +95,7 @@
             blockNavigation(e);
             const toolName = el.getAttribute("data-planned") || el.textContent.trim() || "This module";
             closeSidebar();
-            showToast(`${toolName} is planned for a future update! Development yet to begin`);
+            showToast(`${toolName} is planned for a future update! Development not started yet`);
         }, true);
     });
 
