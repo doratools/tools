@@ -1,0 +1,220 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+}
+body {
+    background-color: #0f0f0f;
+    color: #fff;
+    width: 100vw;
+    min-height: 100vh;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    margin: 0;
+    padding: 0;
+}
+@keyframes gradientAnimation {
+    0% {
+        background-position: 0% 50%;
+    }
+    50% {
+        background-position: 100% 50%;
+    }
+    100% {
+        background-position: 0% 50%;
+    }
+}
+.player-wrapper {
+    width: 100%;
+    background: linear-gradient(135deg, var(--c5, #1a1a1a), var(--c2, #0f0f0f), var(--c3, #2a1b3d), var(--c4, #111));
+    background-size: 300% 300%;
+    animation: gradientAnimation 12s ease infinite;
+    animation-play-state: paused;
+    border-radius: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    height: 75px;
+    flex-shrink: 0;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+}
+.player-wrapper.playing {
+    animation-play-state: running;
+}
+.player-main {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: calc(100% - 6px);
+    padding: 0 12px;
+    gap: 10px;
+    background: rgba(15, 15, 15, 0.35);
+    backdrop-filter: blur(4px);
+}
+.track-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    flex-grow: 1;
+    overflow: hidden;
+}
+.yt-link {
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+    flex-shrink: 0;
+    position: relative;
+    width: 44px;
+    height: 33px;
+    border-radius: 4px;
+    overflow: hidden;
+    background: #222;
+}
+.yt-link img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.yt-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.2);
+    transition: background 0.2s;
+}
+.yt-link:hover::after {
+    background: rgba(0, 0, 0, 0);
+}
+.track-info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex-grow: 1;
+    overflow: hidden;
+}
+.brand-title {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--c1, #ff3385);
+    letter-spacing: 0.5px;
+    margin-bottom: 1px;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+.marquee-container {
+    width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    position: relative;
+    display: flex;
+}
+.track-title-wrapper {
+    display: inline-flex;
+    white-space: nowrap;
+    will-change: transform;
+    animation: scrollLeft 10s linear infinite;
+}
+.track-title {
+    font-size: 12px;
+    font-weight: 500;
+    color: #f1f1f1;
+    text-decoration: none;
+    display: inline-block;
+    padding-right: 40px;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+}
+.track-title:hover {
+    text-decoration: underline;
+}
+@keyframes scrollLeft {
+    0% {
+        transform: translateX(0);
+    }
+    100% {
+        transform: translateX(-50%);
+    }
+}
+.track-time {
+    font-size: 10px;
+    color: #ccc;
+    margin-top: 1px;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+.controls {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    flex-shrink: 0;
+}
+button.control-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+    outline: none;
+}
+button.control-btn:hover {
+    background: rgba(255, 255, 255, 0.15);
+}
+button.control-btn svg {
+    width: 15px;
+    height: 15px;
+    fill: #ddd;
+    transition: fill 0.2s;
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.8));
+}
+button.control-btn:hover svg {
+    fill: #fff;
+}
+button.control-btn.active svg {
+    fill: var(--c1, #ff3385);
+    filter: drop-shadow(0 0 6px var(--c1));
+}
+button.control-btn.primary svg {
+    width: 17px;
+    height: 17px;
+    fill: var(--c1, #ff3385);
+    filter: drop-shadow(0 0 6px var(--c1));
+}
+.progress-bar-container {
+    width: 100%;
+    height: 6px;
+    background: rgba(0, 0, 0, 0.4);
+    cursor: pointer;
+    position: relative;
+    flex-shrink: 0;
+    z-index: 2;
+    touch-action: none;
+}
+.progress-bar-container::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -14px;
+    bottom: 0;
+}
+.progress-bar-fill {
+    height: 100%;
+    background: var(--c1, #ff3385);
+    width: 0%;
+    pointer-events: none;
+    transition: background-color 0.3s ease;
+    box-shadow:
+        0 0 10px var(--c1),
+        0 0 4px var(--c1);
+}
