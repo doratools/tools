@@ -49,7 +49,7 @@
             blockNavigation(e);
             const toolName = link.getAttribute("data-soon") || link.textContent.trim() || "This module";
             closeSidebar();
-            showSidebarToast(`${toolName} is currently under construction — coming soon!`);
+            showSidebarToast(`${toolName} is currently under Development — coming soon!`);
         }, true);
     });
 
