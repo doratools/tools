@@ -69,7 +69,7 @@
             blockNavigation(e);
             const toolName = el.getAttribute("data-soon") || el.textContent.trim() || "This module";
             closeSidebar();
-            showToast(`${toolName} is currently under construction — coming soon!`);
+            showToast(`${toolName} is currently under Development — coming soon!`);
         }, true);
     });
 
