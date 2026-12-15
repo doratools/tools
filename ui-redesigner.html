@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dora's Joyland UI Redesigner</title>
+  <link rel="icon" type="image/webp" href="./Assets/favicon.webp" />
+  <!-- Separate Header & Sidebar Stylesheet -->
+  <link rel="stylesheet" href="./css/header-sidebar.css" />
+  <link rel="stylesheet" href="./css/ui-redesigner.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/d39340803/Dora-@main/Public/ChatUI.css" />
+</head>
+<body>
+
+  <!-- PURE CSS SIDEBAR TOGGLE INPUT (NO JS FOR OPEN/CLOSE) -->
+  <input type="checkbox" id="sidebar-toggle" class="sidebar-toggle-input" aria-hidden="true" />
+
+  <!-- FIXED 100%-WIDTH COMPACT HEADER -->
+  <header class="top-brand-bar" id="top">
+    <div class="brand-left">
+      <label for="sidebar-toggle" class="menu-toggle-btn" id="openSidebarBtn" aria-label="Open Navigation Menu" title="Open Navigation Menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </label>
+      <div class="logo-frame">
+        <img src="./Assets/Logo.webp" alt="DoraTools Logo" decoding="async" />
+      </div>
+      <div class="brand-text-wrap">
+        <h1 class="brand-name">DoraTools</h1>
+        <span class="brand-sub">Joyland Creator Workbench &amp; Studio</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <a href="https://www.joyland.ai/profile/LEgoow" target="_blank" rel="noopener noreferrer" class="header-profile-quick">
+        <span>Dora on Joyland</span>
+        <span aria-hidden="true">&#8599;</span>
+      </a>
+      <span class="hz-pill" id="hzBadge">Native</span>
+    </div>
+  </header>
+
+  <!-- DIMMING BACKDROP (CLICKING CLOSES CHECKBOX VIA LABEL) -->
+  <label for="sidebar-toggle" class="sidebar-backdrop" id="sidebarBackdrop" aria-label="Close Sidebar Backdrop"></label>
+
+  <!-- SLIDE-OUT SIDEBAR DRAWER -->
+  <aside class="sidebar-drawer" id="sidebarDrawer" aria-label="Module Navigation">
+    <div class="sidebar-header">
+      <div class="sidebar-brand">
+        <div class="sidebar-logo-box">
+          <img src="./Assets/Logo.webp" alt="DoraTools" decoding="async" />
+        </div>
+        <span class="sidebar-title">DoraTools Navigation</span>
+      </div>
+      <label for="sidebar-toggle" class="sidebar-close-btn" id="closeSidebarBtn" aria-label="Close Sidebar" title="Close Sidebar">&times;</label>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="sidebar-section-label">Overview</div>
+      <a href="./index" class="nav-item">
+        <span>Home</span>
+      </a>
+
+      <div class="sidebar-section-label">Creator Modules</div>
+      <a href="./music" class="nav-item">
+        <span>Dora's Music Player</span>
+        <span class="nav-badge live">Live</span>
+      </a>
+      <a href="./greeting-designer" class="nav-item">
+        <span>Greeting Designer</span>
+        <span class="nav-badge live">Live</span>
+      </a>
+      <a href="#top" class="nav-item active" id="navUIRedesigner">
+        <span>UI Redesigner</span>
+        <span class="nav-badge live">Live</span>
+      </a>
+      <a href="./bot-profile-previewer" class="nav-item is-soon" data-soon="Joyland Bot Profile Previewer">
+        <span>Joyland Bot Profile Previewer</span>
+        <span class="nav-badge soon">Soon</span>
+      </a>
+      <a href="./joyland-guide" class="nav-item is-planned" data-planned="Detailed Creation Guide">
+        <span>Detailed Creation Guide</span>
+        <span class="nav-badge planned">Planned</span>
+      </a>
+
+      <div class="sidebar-section-label">Creator Profile</div>
+      <a href="https://www.joyland.ai/profile/LEgoow" target="_blank" rel="noopener noreferrer" class="nav-item profile-link">
+        <span>Joyland Profile — Dora</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <span>DoraTools by Dora</span>
+      <span class="sidebar-version">v1.0.0</span>
+    </div>
+  </aside>
+
+  <main class="redesigner-main">
+    <div class="container">
+      <div class="header-bar">
+        <div class="actions-group">
+          <button class="btn btn-warning" id="btnOpenPreviewMain">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            Preview UI
+          </button>
+          <button class="btn btn-secondary" id="btnOpenPasteMain">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
+            Paste CSS
+          </button>
+          <button class="btn btn-secondary" id="btnEditVariables">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            Change Values
+          </button>
+          <button class="btn btn-primary" id="btnCopyCode">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span id="copyBtnText">Copy Code</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Active CSS Block Output -->
+      <div class="code-container">
+        <pre><code id="codeBlock"></code></pre>
+      </div>
+    </div>
+
+    <!-- COPY CODE OPTIONS MODAL (NORMAL VS MINIFY CSS) -->
+    <div class="modal-backdrop" id="copyModal" style="z-index: 3090;">
+      <div class="copy-modal-card">
+        <div class="modal-header">
+          <div class="modal-header-left">
+            <img src="https://i.ibb.co/90q8cDJ/pngaaa-com-4948457.png" alt="Doraemon Mascot">
+            <h3>Copy Theme CSS</h3>
+          </div>
+          <span id="copyFormatHint" style="font-size: 11px; color: var(--accent-cyan); font-family: monospace;">Formatted</span>
+        </div>
+
+        <!-- 2-Section Top Switcher -->
+        <div class="copy-tabs-bar">
+          <button type="button" class="copy-tab-btn active" id="tabNormalCss" data-format="normal">
+            <span>Normal CSS</span>
+            <span class="copy-tab-badge">Pretty</span>
+          </button>
+          <button type="button" class="copy-tab-btn" id="tabMinifyCss" data-format="minify">
+            <span>Minify CSS</span>
+            <span class="copy-tab-badge">Compact</span>
+          </button>
+        </div>
+
+        <div class="modal-body">
+          <p id="copyModeDesc" style="font-size: 12.5px; color: var(--text-secondary); line-height: 1.4;">
+            Standard readable layout with indentation and line breaks.
+          </p>
+          <div class="copy-preview-box" id="copyPreviewBox">
+            <pre><code id="copyModalCodeBlock"></code></pre>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="btnCancelCopyModal">Close</button>
+          <button type="button" class="btn btn-primary" id="btnConfirmCopyModal">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span id="confirmCopyBtnText">Copy Selected CSS</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PASTE / IMPORT CSS MODAL -->
+    <div class="modal-backdrop" id="pasteModal" style="z-index: 3080;">
+      <div class="paste-modal-card">
+        <div class="modal-header">
+          <div class="modal-header-left">
+            <img src="https://i.ibb.co/90q8cDJ/pngaaa-com-4948457.png" alt="Doraemon Mascot">
+            <h3>Paste `:root` CSS to Auto-Assign</h3>
+          </div>
+        </div>
+        <div class="modal-body">
+          <p style="font-size: 12.5px; color: var(--text-secondary); line-height: 1.4;">
+            Paste your <code>:root { ... }</code> or <code>&lt;style&gt;</code> block below. Every <code>--dora-*</code> variable will be extracted, scanned for aspect ratio, and assigned automatically!
+          </p>
+          <textarea class="paste-textarea" id="pasteCssTextarea" placeholder=":root {&#10;  --dora-color-1: #F8F0FF;&#10;  --dora-color-2: #D6B8E5;&#10;  ...&#10;}"></textarea>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" id="btnCancelPaste">Cancel</button>
+          <button class="btn btn-primary" id="btnConfirmPaste">Import &amp; Auto-Assign</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- EDIT THEME VALUES MODAL -->
+    <div class="modal-backdrop" id="editModal">
+      <div class="modal-card">
+        <div class="modal-header">
+          <div class="modal-header-left">
+            <img src="https://i.ibb.co/90q8cDJ/pngaaa-com-4948457.png" alt="Doraemon Mascot">
+            <h3>Edit Theme Variables</h3>
+          </div>
+          <button class="btn btn-secondary btn-sm" id="btnOpenPasteInEdit">
+            📋 Paste CSS Block
+          </button>
+        </div>
+        <div class="modal-body" id="modalFormContent"></div>
+        <div class="modal-footer">
+          <button class="btn btn-warning" id="btnPreviewInEdit" style="margin-right: auto;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            Test Preview
+          </button>
+          <button class="btn btn-secondary" id="btnCancelChanges">Cancel Changes</button>
+          <button class="btn btn-primary" id="btnApplyChanges">Apply Changes</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LIVE UI PREVIEW WINDOW MODAL -->
+    <div class="modal-backdrop" id="previewModal" style="z-index: 3050;">
+      <div class="preview-modal-card" id="previewModalCard">
+        <div class="modal-header" id="previewModalHeader">
+          <div class="modal-header-left">
+            <img src="https://i.ibb.co/90q8cDJ/pngaaa-com-4948457.png" alt="Doraemon Mascot">
+            <h3>Live Preview</h3>
+          </div>
+
+          <!-- Custom Mode Selector Dropdown -->
+          <div class="preview-mode-select-wrap" id="previewModeSelectWrap">
+            <div class="preview-mode-trigger" id="previewModeTrigger">
+              <span id="previewModeLabel">Mobile Preview</span>
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+            </div>
+            <ul class="preview-mode-menu" id="previewModeMenu">
+              <li class="preview-mode-item selected" data-mode="mobile">Mobile Preview</li>
+              <li class="preview-mode-item" data-mode="pc">PC/Laptop Preview</li>
+              <li class="preview-mode-item" data-mode="tablet">Tablet Preview</li>
+            </ul>
+          </div>
+
+          <button class="btn btn-danger btn-sm" id="btnClosePreview">✕</button>
+        </div>
+        <div class="preview-iframe-wrapper" id="previewIframeWrapper">
+          <iframe class="preview-iframe" id="previewIframe" sandbox="allow-scripts allow-same-origin"></iframe>
+        </div>
+      </div>
+    </div>
+
+    <!-- CUSTOM HEX COLOR PICKER MODAL (MATCHED TO GREETING DESIGNER) -->
+    <div class="modal-backdrop" id="colorPickerModal" style="z-index: 3100;">
+      <div class="modal-sheet" role="dialog" aria-modal="true">
+        <div class="modal-header">
+          <span class="modal-title" id="cpModalTitle">Color Picker</span>
+          <button type="button" class="modal-close-x" id="cpCloseX">×</button>
+        </div>
+        <div class="modal-body">
+          <div class="cp-shades" id="cpShadesRow"></div>
+
+          <div class="cp-sv-box" id="cpSvBox">
+            <div class="cp-sv-cursor" id="cpSvCursor"></div>
+          </div>
+
+          <div class="cp-bar-wrap">
+            <span class="field-label">Hue</span>
+            <div class="cp-hue-bar" id="cpHueBar">
+              <div class="cp-bar-thumb" id="cpHueThumb"></div>
+            </div>
+          </div>
+
+          <div class="cp-bar-wrap">
+            <div class="field-label-row">
+              <span class="field-label">Opacity</span>
+              <span class="cp-alpha-badge" id="cpAlphaPct">100%</span>
+            </div>
+            <div class="cp-alpha-bar" id="cpAlphaBar">
+              <div class="cp-alpha-grad" id="cpAlphaGrad"></div>
+              <div class="cp-bar-thumb" id="cpAlphaThumb"></div>
+            </div>
+          </div>
+
+          <div class="cp-hex-row">
+            <div class="cp-preview-dot"><div class="cp-preview-dot-fill" id="cpPreviewFill"></div></div>
+            <input
+              type="text"
+              class="cp-hex-input"
+              id="cpHexInput"
+              maxlength="9"
+              placeholder="#38BDF8FF"
+              spellcheck="false"
+            />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="mini-btn" id="cpCancelBtn">Cancel Changes</button>
+          <button type="button" class="copy-btn" id="cpApplyBtn">Apply Changes</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- DORAEMON CUSTOM THEMED ALERT MODAL -->
+    <div class="modal-backdrop" id="doraAlertModal" style="z-index: 3200;">
+      <div class="alert-modal-card">
+        <div class="alert-mascot-wrap">
+          <img src="https://i.ibb.co/90q8cDJ/pngaaa-com-4948457.png" alt="Doraemon Alert">
+        </div>
+        <div class="alert-title" id="doraAlertTitle">🔔 Gadget Alert!</div>
+        <div class="alert-msg" id="doraAlertMessage">Invalid input detected.</div>
+        <button class="btn btn-primary" id="btnCloseDoraAlert" style="width: 100%; justify-content: center; margin-top: 4px; flex-shrink: 0;">
+          Got It!
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- DoraUI-Redesigner Core Logic -->
+  <script src="./Javascript/UI-Redesigner/Core_Logic.js"></script>
+
+  <!-- DoraUI-Redesigner Mobile Preview -->
+  <script src="./Javascript/UI-Redesigner/Mobile-Preview.js"></script>
+  
+  <!-- DoraUI-Redesigner Pc/Laptop Preview -->
+  <script src="./Javascript/UI-Redesigner/PC-Laptop-Preview.js"></script>
+  
+  <!-- DoraUI-Redesigner Tablet Preview -->
+  <script src="./Javascript/UI-Redesigner/Tablet-Preview.js"></script>
+  
+  <!-- DoraUI-Redesigner sidebar module blocker-->
+  <script src="./Javascript/UI-Redesigner/sidebar-module-blocker.js"></script>
+  
+</body>
+</html>
