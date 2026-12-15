@@ -57,7 +57,7 @@ body {
     padding: 0 12px;
     gap: 10px;
     background: rgba(15, 15, 15, 0.35);
-    backdrop-filter: blur(4px);
+    backdrop-filter: blur(0px);
 }
 .track-left {
     display: flex;
