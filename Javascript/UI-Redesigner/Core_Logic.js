@@ -626,7 +626,7 @@ function generateRawCSS(data) {
 /* CREATED BY Dora */
 ${generateRawRootVarsOnly(data)}
 </style>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/d39340803/Dora-@main/Public/ChatUI.css">`;
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/doratools/tools@main/Public/ChatUI.css" />`;
 }
 
 function generateMinifiedCSS(data) {
@@ -649,7 +649,7 @@ function generateMinifiedCSS(data) {
 /* CREATED BY Dora */
 :root {${compactDecls}}
 </style>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/d39340803/Dora-@main/Public/ChatUI.css">`;
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/doratools/tools@main/Public/ChatUI.css" />`;
 }
 
 function highlightCSSOutput(rawText) {
@@ -684,7 +684,7 @@ function renderCodeView() {
   });
 
   html += `}\n&lt;/<span class="tag-kw">style</span>&gt;\n`;
-  html += `&lt;<span class="tag-kw">link</span> rel="stylesheet" href="https://cdn.jsdelivr.net/gh/d39340803/Dora-@main/Public/ChatUI.css"&gt;`;
+  html += `&lt;<span class="tag-kw">link</span> rel="stylesheet" href="https://cdn.jsdelivr.net/gh/doratools/tools@main/Public/ChatUI.css" /&gt;`;
 
   codeEl.innerHTML = html;
 }
