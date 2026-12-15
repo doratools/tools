@@ -780,7 +780,7 @@ function buildEditForm() {
             st.color = pickedColor;
             stagingState[key] = buildGradientCssString();
             buildEditForm();
-          });
+          }, "Gradient Stop Color");
         };
 
         const colorInp = document.createElement("input");
@@ -962,7 +962,7 @@ function buildEditForm() {
           borderObj.color = pickedColor;
           colorInput.value = pickedColor;
           updateBorderPreview();
-        });
+        }, `Border Color (${key})`);
       };
 
       borderCard.appendChild(cardHeader);
@@ -1104,7 +1104,7 @@ function buildEditForm() {
             colorInput.value = pickedColor;
             swatchInner.style.backgroundColor = pickedColor;
             updateShadowPreview();
-          });
+          }, `Shadow Layer ${idx + 1} Color`);
         };
 
         colorInput.oninput = (e) => {
@@ -1246,7 +1246,7 @@ function buildEditForm() {
         openCustomPicker(val, (pickedColor) => {
           stagingState[key] = pickedColor;
           buildEditForm();
-        });
+        }, `Color Picker (${key})`);
       };
     }
 
@@ -1436,274 +1436,269 @@ document.getElementById("btnConfirmCopyModal").onclick = () => {
 };
 
 /* -----------------------------------------------------------
-   COLOR CONVERSION & SMART FORMAT DECIDER
+   COLOR PICKER WINDOW (MATCHED TO GREETING DESIGNER)
 ------------------------------------------------------------ */
-let currentHue = 0;
-let currentSat = 0;
-let currentVal = 1;
-let currentAlpha = 1;
-let onColorSelectedCallback = null;
+const colorPickerModal = document.getElementById("colorPickerModal");
+const cpModalTitle = document.getElementById("cpModalTitle");
+const cpCloseX = document.getElementById("cpCloseX");
+const cpShadesRow = document.getElementById("cpShadesRow");
+const cpSvBox = document.getElementById("cpSvBox");
+const cpSvCursor = document.getElementById("cpSvCursor");
+const cpHueBar = document.getElementById("cpHueBar");
+const cpHueThumb = document.getElementById("cpHueThumb");
+const cpAlphaBar = document.getElementById("cpAlphaBar");
+const cpAlphaGrad = document.getElementById("cpAlphaGrad");
+const cpAlphaThumb = document.getElementById("cpAlphaThumb");
+const cpAlphaPct = document.getElementById("cpAlphaPct");
+const cpPreviewFill = document.getElementById("cpPreviewFill");
+const cpHexInput = document.getElementById("cpHexInput");
+const cpCancelBtn = document.getElementById("cpCancelBtn");
+const cpApplyBtn = document.getElementById("cpApplyBtn");
 
-function hsvToRgb(h, s, v) {
-  let r, g, b;
-  let i = Math.floor(h / 60) % 6;
-  let f = (h / 60) - Math.floor(h / 60);
-  let p = v * (1 - s);
-  let q = v * (1 - f * s);
-  let t = v * (1 - (1 - f) * s);
-  switch(i){
-    case 0: r = v; g = t; b = p; break;
-    case 1: r = q; g = v; b = p; break;
-    case 2: r = p; g = v; b = t; break;
-    case 3: r = p; g = q; b = v; break;
-    case 4: r = t; g = p; b = v; break;
-    case 5: r = v; g = p; b = q; break;
+const cpState = {
+  h: 200,
+  s: 0.77,
+  v: 0.97,
+  a: 1,
+  onApply: null
+};
+
+function normalizePickerHex(hex) {
+  if (!hex) return "#FFFFFF";
+  let h = String(hex).trim().replace(/^#/, "").toUpperCase();
+  if (h.length === 3) {
+    h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+  } else if (h.length === 4) {
+    h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2] + h[3] + h[3];
   }
-  return {
-    r: Math.round(r * 255),
-    g: Math.round(g * 255),
-    b: Math.round(b * 255)
-  };
+  if (!/^[0-9A-F]{6}([0-9A-F]{2})?$/.test(h)) return "#FFFFFF";
+  return "#" + h;
 }
 
-function rgbToHsv(r, g, b) {
-  r /= 255; g /= 255; b /= 255;
-  const max = Math.max(r, g, b), min = Math.min(r, g, b);
-  let h, s, v = max;
-  const d = max - min;
-  s = max === 0 ? 0 : d / max;
-  if (max === min) {
-    h = 0;
-  } else {
-    switch (max) {
-      case r: h = (g - b) / d + (g < b ? 6 : 0); break;
-      case g: h = (b - r) / d + 2; break;
-      case b: h = (r - g) / d + 4; break;
+function parseColorToPickerHsva(rawStr) {
+  const str = String(rawStr || "").trim();
+  const rgbaMatch = str.match(
+    /^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)$/i
+  );
+  if (rgbaMatch) {
+    const r = Math.max(0, Math.min(255, parseFloat(rgbaMatch[1]))) / 255;
+    const g = Math.max(0, Math.min(255, parseFloat(rgbaMatch[2]))) / 255;
+    const b = Math.max(0, Math.min(255, parseFloat(rgbaMatch[3]))) / 255;
+    const a = rgbaMatch[4] !== undefined ? Math.max(0, Math.min(1, parseFloat(rgbaMatch[4]))) : 1;
+
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
+    const d = max - min;
+    let h = 0;
+    const s = max === 0 ? 0 : d / max;
+    const v = max;
+
+    if (max !== min) {
+      if (max === r) h = (g - b) / d + (g < b ? 6 : 0);
+      else if (max === g) h = (b - r) / d + 2;
+      else h = (r - g) / d + 4;
+      h *= 60;
     }
+
+    return {
+      h: Math.round((h + 360) % 360),
+      s,
+      v,
+      a: Number.isFinite(a) ? a : 1
+    };
+  }
+
+  const norm = normalizePickerHex(str);
+  const r = parseInt(norm.slice(1, 3), 16) / 255;
+  const g = parseInt(norm.slice(3, 5), 16) / 255;
+  const b = parseInt(norm.slice(5, 7), 16) / 255;
+  const a = norm.length === 9 ? parseInt(norm.slice(7, 9), 16) / 255 : 1;
+
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const d = max - min;
+  let h = 0;
+  const s = max === 0 ? 0 : d / max;
+  const v = max;
+
+  if (max !== min) {
+    if (max === r) h = (g - b) / d + (g < b ? 6 : 0);
+    else if (max === g) h = (b - r) / d + 2;
+    else h = (r - g) / d + 4;
     h *= 60;
   }
-  return { h, s, v };
+
+  return { h: Math.round((h + 360) % 360), s, v, a };
 }
 
-function getComputedColorString() {
-  const { r, g, b } = hsvToRgb(currentHue, currentSat, currentVal);
-  const roundedAlpha = Math.round(currentAlpha * 100) / 100;
+function pickerHsvaToHex(h, s, v, a) {
+  const hue = ((h % 360) + 360) % 360;
+  const c = v * s;
+  const x = c * (1 - Math.abs(((hue / 60) % 2) - 1));
+  const m = v - c;
+  let r1 = 0, g1 = 0, b1 = 0;
 
-  if (roundedAlpha >= 1) {
-    const toHex = n => n.toString(16).padStart(2, "0").toUpperCase();
-    return {
-      str: `#${toHex(r)}${toHex(g)}${toHex(b)}`,
-      isRgba: false
-    };
+  if (hue >= 0 && hue < 60) {
+    r1 = c; g1 = x;
+  } else if (hue >= 60 && hue < 120) {
+    r1 = x; g1 = c;
+  } else if (hue >= 120 && hue < 180) {
+    g1 = c; b1 = x;
+  } else if (hue >= 180 && hue < 240) {
+    g1 = x; b1 = c;
+  } else if (hue >= 240 && hue < 300) {
+    r1 = x; b1 = c;
   } else {
-    return {
-      str: `rgba(${r}, ${g}, ${b}, ${roundedAlpha})`,
-      isRgba: true
+    r1 = c; b1 = x;
+  }
+
+  const toByte = (n) =>
+    Math.round(Math.max(0, Math.min(1, n + m)) * 255)
+      .toString(16)
+      .padStart(2, "0")
+      .toUpperCase();
+
+  const rgbHex = `#${toByte(r1)}${toByte(g1)}${toByte(b1)}`;
+  const alphaByte = Math.round(Math.max(0, Math.min(1, a)) * 255);
+  if (alphaByte >= 255) return rgbHex;
+  return rgbHex + alphaByte.toString(16).padStart(2, "0").toUpperCase();
+}
+
+function paintPickerPreviewDot(fillEl, hexVal) {
+  if (!fillEl) return;
+  const norm = normalizePickerHex(hexVal);
+  fillEl.style.backgroundImage = "none";
+  fillEl.style.backgroundColor = norm;
+}
+
+function renderColorPickerUI() {
+  const pureHueHex = pickerHsvaToHex(cpState.h, 1, 1, 1);
+  const solidHex = pickerHsvaToHex(cpState.h, cpState.s, cpState.v, 1);
+  const fullHex = pickerHsvaToHex(cpState.h, cpState.s, cpState.v, cpState.a);
+
+  cpSvBox.style.backgroundColor = pureHueHex;
+  cpSvCursor.style.left = `${cpState.s * 100}%`;
+  cpSvCursor.style.top = `${(1 - cpState.v) * 100}%`;
+
+  cpHueThumb.style.left = `${(cpState.h / 360) * 100}%`;
+  cpAlphaGrad.style.background = `linear-gradient(to right, transparent, ${solidHex})`;
+  cpAlphaThumb.style.left = `${cpState.a * 100}%`;
+  cpAlphaPct.textContent = `${Math.round(cpState.a * 100)}%`;
+
+  paintPickerPreviewDot(cpPreviewFill, fullHex);
+  if (document.activeElement !== cpHexInput) {
+    cpHexInput.value = fullHex;
+  }
+
+  const frag = document.createDocumentFragment();
+  for (let i = 0; i < 9; i++) {
+    const t = i / 8;
+    const cellS = t < 0.5 ? 0.12 + t * 1.76 : 1;
+    const cellV = t < 0.5 ? 0.98 : 0.98 - (t - 0.5) * 1.65;
+    const cellHex = pickerHsvaToHex(cpState.h, Math.min(1, cellS), Math.max(0.12, cellV), 1);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "cp-shade-cell" + (cellHex === solidHex ? " active" : "");
+    btn.style.backgroundImage = "none";
+    btn.style.backgroundColor = cellHex;
+    btn.addEventListener("click", () => {
+      const next = parseColorToPickerHsva(cellHex);
+      cpState.s = next.s;
+      cpState.v = next.v;
+      renderColorPickerUI();
+    });
+    frag.appendChild(btn);
+  }
+  cpShadesRow.replaceChildren(frag);
+}
+
+function openCustomPicker(initialColor, callback, customTitle) {
+  cpModalTitle.textContent = customTitle || "Color Picker";
+  const parsed = parseColorToPickerHsva(initialColor || "#38BDF8");
+  cpState.h = parsed.h;
+  cpState.s = parsed.s;
+  cpState.v = parsed.v;
+  cpState.a = parsed.a;
+  cpState.onApply = callback || null;
+
+  const initialHex = pickerHsvaToHex(cpState.h, cpState.s, cpState.v, cpState.a);
+  cpHexInput.value = initialHex;
+  colorPickerModal.classList.add("active");
+  requestAnimationFrame(renderColorPickerUI);
+}
+
+function bindPickerPointerDrag(targetEl, handler) {
+  if (!targetEl) return;
+  const updateFromEvent = (e) => {
+    const rect = targetEl.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const clientX = e.touches && e.touches.length ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches && e.touches.length ? e.touches[0].clientY : e.clientY;
+    const nx = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    const ny = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
+    handler(nx, ny);
+  };
+
+  targetEl.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    try { targetEl.setPointerCapture(e.pointerId); } catch (err) {}
+    updateFromEvent(e);
+
+    const onMove = (ev) => updateFromEvent(ev);
+    const onUp = () => {
+      targetEl.removeEventListener("pointermove", onMove);
+      targetEl.removeEventListener("pointerup", onUp);
+      targetEl.removeEventListener("pointercancel", onUp);
     };
+
+    targetEl.addEventListener("pointermove", onMove);
+    targetEl.addEventListener("pointerup", onUp);
+    targetEl.addEventListener("pointercancel", onUp);
+  });
+}
+
+bindPickerPointerDrag(cpSvBox, (nx, ny) => {
+  cpState.s = nx;
+  cpState.v = 1 - ny;
+  renderColorPickerUI();
+});
+
+bindPickerPointerDrag(cpHueBar, (nx) => {
+  cpState.h = Math.round(nx * 360);
+  renderColorPickerUI();
+});
+
+bindPickerPointerDrag(cpAlphaBar, (nx) => {
+  cpState.a = Math.round(nx * 100) / 100;
+  renderColorPickerUI();
+});
+
+cpHexInput.addEventListener("input", () => {
+  const raw = cpHexInput.value.trim().replace(/^#/, "");
+  if (/^[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$/.test(raw)) {
+    const parsed = parseColorToPickerHsva("#" + raw);
+    cpState.h = parsed.h;
+    cpState.s = parsed.s;
+    cpState.v = parsed.v;
+    cpState.a = parsed.a;
+    renderColorPickerUI();
   }
+});
+
+function closeColorPickerModal() {
+  colorPickerModal.classList.remove("active");
 }
 
-function parseStringToHsvAndAlpha(str) {
-  str = (str || "").trim().toLowerCase();
-  
-  const rgbaMatch = str.match(/rgba?\(\s*([\d\.]+)\s*,\s*([\d\.]+)\s*,\s*([\d\.]+)(?:\s*,\s*([\d\.]+))?\s*\)/);
-  if (rgbaMatch) {
-    const r = parseFloat(rgbaMatch[1]);
-    const g = parseFloat(rgbaMatch[2]);
-    const b = parseFloat(rgbaMatch[3]);
-    const a = rgbaMatch[4] !== undefined ? parseFloat(rgbaMatch[4]) : 1;
-    const hsv = rgbToHsv(r, g, b);
-    return { ...hsv, a: isNaN(a) ? 1 : Math.max(0, Math.min(1, a)) };
-  }
-
-  if (str.startsWith("#")) {
-    let hex = str.slice(1);
-    let a = 1;
-    if (hex.length === 3) {
-      hex = hex.split("").map(c => c + c).join("");
-    } else if (hex.length === 4) {
-      a = parseInt(hex[3] + hex[3], 16) / 255;
-      hex = hex.slice(0, 3).split("").map(c => c + c).join("");
-    } else if (hex.length === 8) {
-      a = parseInt(hex.slice(6, 8), 16) / 255;
-      hex = hex.slice(0, 6);
-    }
-    const num = parseInt(hex, 16);
-    if (!isNaN(num)) {
-      const r = (num >> 16) & 255;
-      const g = (num >> 8) & 255;
-      const b = num & 255;
-      const hsv = rgbToHsv(r, g, b);
-      return { ...hsv, a: isNaN(a) ? 1 : Math.max(0, Math.min(1, a)) };
-    }
-  }
-
-  return { h: 0, s: 0, v: 1, a: 1 };
-}
-
-/* -----------------------------------------------------------
-   COLOR PICKER UI & CONTINUOUS POINTER DRAGGING
------------------------------------------------------------- */
-const pickerModal = document.getElementById("pickerModal");
-const spectrumBox = document.getElementById("spectrumBox");
-const spectrumCanvas = document.getElementById("spectrumCanvas");
-const spectrumCursor = document.getElementById("spectrumCursor");
-const ctx = spectrumCanvas.getContext("2d");
-const hueBar = document.getElementById("hueBar");
-const hueCursor = document.getElementById("hueCursor");
-const alphaBar = document.getElementById("alphaBar");
-const alphaGradient = document.getElementById("alphaGradient");
-const alphaCursor = document.getElementById("alphaCursor");
-const colorInput = document.getElementById("pickerColorInput");
-const colorPreviewDot = document.getElementById("colorPreviewDot");
-const formatBadge = document.getElementById("formatBadge");
-
-function drawSpectrum() {
-  const width = spectrumCanvas.width;
-  const height = spectrumCanvas.height;
-
-  ctx.fillStyle = `hsl(${currentHue}, 100%, 50%)`;
-  ctx.fillRect(0, 0, width, height);
-
-  const gradH = ctx.createLinearGradient(0, 0, width, 0);
-  gradH.addColorStop(0, "rgba(255,255,255,1)");
-  gradH.addColorStop(1, "rgba(255,255,255,0)");
-  ctx.fillStyle = gradH;
-  ctx.fillRect(0, 0, width, height);
-
-  const gradV = ctx.createLinearGradient(0, 0, 0, height);
-  gradV.addColorStop(0, "rgba(0,0,0,0)");
-  gradV.addColorStop(1, "rgba(0,0,0,1)");
-  ctx.fillStyle = gradV;
-  ctx.fillRect(0, 0, width, height);
-}
-
-function updatePickerUI() {
-  drawSpectrum();
-  const { str, isRgba } = getComputedColorString();
-  const rgb = hsvToRgb(currentHue, currentSat, currentVal);
-
-  colorInput.value = str;
-  colorPreviewDot.style.backgroundColor = `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${currentAlpha})`;
-  formatBadge.textContent = isRgba ? "RGBA" : "HEX";
-
-  alphaGradient.style.background = `linear-gradient(to right, rgba(${rgb.r},${rgb.g},${rgb.b}, 0), rgba(${rgb.r},${rgb.g},${rgb.b}, 1))`;
-
-  const rect = spectrumBox.getBoundingClientRect();
-  const x = currentSat * (rect.width || 340);
-  const y = (1 - currentVal) * (rect.height || 160);
-  spectrumCursor.style.left = `${x}px`;
-  spectrumCursor.style.top = `${y}px`;
-
-  const hueWidth = hueBar.getBoundingClientRect().width || 340;
-  hueCursor.style.left = `${(currentHue / 360) * hueWidth}px`;
-
-  const alphaWidth = alphaBar.getBoundingClientRect().width || 340;
-  alphaCursor.style.left = `${currentAlpha * alphaWidth}px`;
-}
-
-function openCustomPicker(initialColor, callback) {
-  onColorSelectedCallback = callback;
-  const parsed = parseStringToHsvAndAlpha(initialColor);
-  currentHue = parsed.h;
-  currentSat = parsed.s;
-  currentVal = parsed.v;
-  currentAlpha = parsed.a;
-
-  pickerModal.classList.add("active");
-  setTimeout(updatePickerUI, 30);
-}
-
-let isDraggingSpectrum = false;
-function moveSpectrumPointer(e) {
-  const rect = spectrumBox.getBoundingClientRect();
-  let x = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
-  let y = Math.max(0, Math.min(rect.height, e.clientY - rect.top));
-  currentSat = x / rect.width;
-  currentVal = 1 - (y / rect.height);
-  updatePickerUI();
-}
-spectrumBox.addEventListener("pointerdown", (e) => {
-  isDraggingSpectrum = true;
-  spectrumBox.setPointerCapture(e.pointerId);
-  moveSpectrumPointer(e);
-});
-spectrumBox.addEventListener("pointermove", (e) => {
-  if (isDraggingSpectrum) moveSpectrumPointer(e);
-});
-spectrumBox.addEventListener("pointerup", (e) => {
-  isDraggingSpectrum = false;
-  try { spectrumBox.releasePointerCapture(e.pointerId); } catch(err){}
+cpCancelBtn.addEventListener("click", closeColorPickerModal);
+cpCloseX.addEventListener("click", closeColorPickerModal);
+colorPickerModal.addEventListener("click", (e) => {
+  if (e.target === colorPickerModal) closeColorPickerModal();
 });
 
-let isDraggingHue = false;
-function moveHuePointer(e) {
-  const rect = hueBar.getBoundingClientRect();
-  let x = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
-  currentHue = (x / rect.width) * 360;
-  updatePickerUI();
-}
-hueBar.addEventListener("pointerdown", (e) => {
-  isDraggingHue = true;
-  hueBar.setPointerCapture(e.pointerId);
-  moveHuePointer(e);
-});
-hueBar.addEventListener("pointermove", (e) => {
-  if (isDraggingHue) moveHuePointer(e);
-});
-hueBar.addEventListener("pointerup", (e) => {
-  isDraggingHue = false;
-  try { hueBar.releasePointerCapture(e.pointerId); } catch(err){}
-});
-
-let isDraggingAlpha = false;
-function moveAlphaPointer(e) {
-  const rect = alphaBar.getBoundingClientRect();
-  let x = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
-  currentAlpha = Math.max(0, Math.min(1, x / rect.width));
-  updatePickerUI();
-}
-alphaBar.addEventListener("pointerdown", (e) => {
-  isDraggingAlpha = true;
-  alphaBar.setPointerCapture(e.pointerId);
-  moveAlphaPointer(e);
-});
-alphaBar.addEventListener("pointermove", (e) => {
-  if (isDraggingAlpha) moveAlphaPointer(e);
-});
-alphaBar.addEventListener("pointerup", (e) => {
-  isDraggingAlpha = false;
-  try { alphaBar.releasePointerCapture(e.pointerId); } catch(err){}
-});
-
-colorInput.addEventListener("input", (e) => {
-  const val = e.target.value.trim();
-  const parsed = parseStringToHsvAndAlpha(val);
-  currentHue = parsed.h;
-  currentSat = parsed.s;
-  currentVal = parsed.v;
-  currentAlpha = parsed.a;
-  updatePickerUI();
-});
-
-document.getElementById("btnRandomColor").onclick = () => {
-  currentHue = Math.floor(Math.random() * 360);
-  currentSat = 0.35 + Math.random() * 0.65;
-  currentVal = 0.5 + Math.random() * 0.5;
-  currentAlpha = Math.random() > 0.3 ? 1 : Math.round((0.3 + Math.random() * 0.6) * 100) / 100;
-  updatePickerUI();
-};
-
-document.getElementById("btnSelectPickerColor").onclick = () => {
-  if (onColorSelectedCallback) {
-    const { str } = getComputedColorString();
-    onColorSelectedCallback(str);
-  }
-  pickerModal.classList.remove("active");
-};
-
-pickerModal.addEventListener("click", (e) => {
-  if (e.target === pickerModal) pickerModal.classList.remove("active");
+cpApplyBtn.addEventListener("click", () => {
+  const finalHex = pickerHsvaToHex(cpState.h, cpState.s, cpState.v, cpState.a);
+  closeColorPickerModal();
+  if (cpState.onApply) cpState.onApply(finalHex);
 });
 
 /* -----------------------------------------------------------
