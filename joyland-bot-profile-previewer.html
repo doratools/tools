@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Joyland Bot Profile Previewer — DoraTools</title>
+    <link rel="icon" type="image/webp" href="./Assets/favicon.webp" />
+    <!-- Shared DoraTools Header & Sidebar Stylesheet -->
+    <link rel="stylesheet" href="./css/header-sidebar.css" />
+    <!-- Module Stylesheet -->
+    <link rel="stylesheet" href="./css/joyland-bot-profile-previewer.css" />
+</head>
+<body>
+
+    <!-- PURE CSS SIDEBAR TOGGLE INPUT (SHARED DORATOOLS PATTERN) -->
+    <input type="checkbox" id="sidebar-toggle" class="sidebar-toggle-input" aria-hidden="true" />
+
+    <!-- FIXED 100%-WIDTH COMPACT HEADER -->
+    <header class="top-brand-bar" id="top">
+        <div class="brand-left">
+            <label for="sidebar-toggle" class="menu-toggle-btn" id="openSidebarBtn" aria-label="Open Navigation Menu" title="Open Navigation Menu">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <line x1="3" y1="12" x2="21" y2="12"></line>
+                    <line x1="3" y1="18" x2="21" y2="18"></line>
+                </svg>
+            </label>
+            <div class="logo-frame">
+                <img src="./Assets/Logo.webp" alt="DoraTools Logo" decoding="async" />
+            </div>
+            <div class="brand-text-wrap">
+                <h1 class="brand-name">DoraTools</h1>
+                <span class="brand-sub">Joyland Bot Profile Previewer</span>
+            </div>
+        </div>
+        <div class="header-right">
+            <a href="https://www.joyland.ai/profile/LEgoow" target="_blank" rel="noopener noreferrer" class="header-profile-quick">
+                <span>Dora on Joyland</span>
+                <span aria-hidden="true">&#8599;</span>
+            </a>
+            <span class="hz-pill" id="hzBadge">Native</span>
+        </div>
+    </header>
+
+    <!-- DIMMING BACKDROP -->
+    <label for="sidebar-toggle" class="sidebar-backdrop" id="sidebarBackdrop" aria-label="Close Sidebar Backdrop"></label>
+
+    <!-- SLIDE-OUT SIDEBAR DRAWER -->
+    <aside class="sidebar-drawer" id="sidebarDrawer" aria-label="Module Navigation">
+        <div class="sidebar-header">
+            <div class="sidebar-brand">
+                <div class="sidebar-logo-box">
+                    <img src="./Assets/Logo.webp" alt="DoraTools" decoding="async" />
+                </div>
+                <span class="sidebar-title">DoraTools Navigation</span>
+            </div>
+            <label for="sidebar-toggle" class="sidebar-close-btn" id="closeSidebarBtn" aria-label="Close Sidebar" title="Close Sidebar">&times;</label>
+        </div>
+
+        <nav class="sidebar-nav">
+            <div class="sidebar-section-label">Overview</div>
+            <a href="./" class="nav-item">
+                <span>Home</span>
+            </a>
+
+            <div class="sidebar-section-label">Creator Modules</div>
+            <a href="./music" class="nav-item">
+                <span>Dora's Music Player</span>
+                <span class="nav-badge live">Live</span>
+            </a>
+            <a href="./greeting-designer" class="nav-item">
+                <span>Greeting Designer</span>
+                <span class="nav-badge live">Live</span>
+            </a>
+            <a href="./ui-redesigner" class="nav-item">
+                <span>UI Redesigner</span>
+                <span class="nav-badge live">Live</span>
+            </a>
+            <a href="#top" class="nav-item active" id="navPreviewer">
+                <span>Joyland Bot Profile Previewer</span>
+                <span class="nav-badge live">Live</span>
+            </a>
+            <a href="./joyland-guide" class="nav-item is-planned" data-planned="Detailed Creation Guide">
+                <span>Detailed Creation Guide</span>
+                <span class="nav-badge planned">Planned</span>
+            </a>
+
+            <div class="sidebar-section-label">Creator Profile</div>
+            <a href="https://www.joyland.ai/profile/LEgoow" target="_blank" rel="noopener noreferrer" class="nav-item profile-link">
+                <span>Joyland Profile — Dora</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <span>DoraTools by Dora</span>
+            <span class="sidebar-version">v1.0.0</span>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT SHELL -->
+    <main class="app-shell">
+
+        <!-- HERO & INPUT CONTROLS -->
+        <section class="dt-panel has-accent-bar">
+            <div class="tool-head">
+                <div class="tool-title-row">
+                    <div class="tool-title-group">
+                        <h2>Joyland Bot Profile Previewer</h2>
+                        <p class="tool-subtitle">
+                            Accepts <strong>3:4</strong> images directly; opens a 3:4 crop popup for any non-3:4 image, GIF, or animated WebP.
+                        </p>
+                    </div>
+                    <div class="badge-row">
+                        <span class="dt-chip">3:4 Upload Rule</span>
+                        <span class="dt-chip">487 × 437 px Card</span>
+                        <span class="dt-chip violet">GIF &amp; Animated WebP</span>
+                    </div>
+                </div>
+
+                <!-- Upload, Link, Edit & Download Bar -->
+                <div class="toolbar">
+                    <button class="btn" id="sampleBtn" type="button">Sample 3:4 Portrait</button>
+                    <label class="btn btn-primary" for="fileInput">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="17 8 12 3 7 8"></polyline>
+                            <line x1="12" y1="3" x2="12" y2="15"></line>
+                        </svg>
+                        Upload Image / GIF / WebP
+                    </label>
+                    <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" hidden />
+
+                    <button class="btn" id="editCropBtn" type="button">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <path d="M6.13 1L6 16a2 2 0 0 0 2 2h15"></path>
+                            <path d="M1 6.13L16 6a2 2 0 0 1 2 2v15"></path>
+                        </svg>
+                        Edit Crop
+                    </button>
+
+                    <button class="btn btn-download" id="downloadCropBtn" type="button">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="7 10 12 15 17 10"></polyline>
+                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                        </svg>
+                        Download 3:4 Cropped Image
+                    </button>
+
+                    <div class="link-bar">
+                        <input type="url" id="urlInput" placeholder="Paste direct image, GIF, or animated WebP link..." />
+                        <button class="btn" id="loadUrlBtn" type="button">Load Link</button>
+                    </div>
+                </div>
+
+                <div class="error-msg" id="errorMsg">Could not load that image URL. Make sure it is a direct link to an image, GIF, or WebP file.</div>
+
+                <!-- View Toggles -->
+                <div class="view-pills">
+                    <span class="pill active" id="toggleSizeBtn">Mobile Feed Card (487:437 Ratio)</span>
+                    <span class="pill violet-active" id="toggleOgBtn">Hide 3:4 Crop Comparison</span>
+                    <span class="pill active" id="toggleHudBtn">HUD: On</span>
+                    <span class="pill active" id="toggleFooterBtn">Footer: On</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- PREVIEW STAGE -->
+        <section class="dt-panel" id="dropZone">
+            <div class="panel-head-row">
+                <span>Joyland 3:4 upload &rarr; 487&times;437 center-crop preview &bull; Drop any image, GIF, or WebP here</span>
+                <span class="ratio-badge" id="cardScaleBadge">Feed Card Ratio: 487:437 (1.114:1)</span>
+            </div>
+
+            <div class="preview-grid">
+                <!-- Left Column: Joyland Card -->
+                <div class="preview-col">
+                    <div class="col-label" style="max-width: 244px;" id="cardColLabel">
+                        <span>Joyland Mobile Feed Card</span>
+                    </div>
+
+                    <div class="joyland-card" id="joylandCard">
+                        <div class="card-media-wrap">
+                            <div class="cropped-viewport" id="cardViewport">
+                                <img id="previewImg" alt="Joyland Character Preview" />
+                            </div>
+
+                            <div class="card-top-icons" id="cardHudTop">
+                                <div class="icon-pill" title="Pinned">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                                        <path d="M12 17v5M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/>
+                                    </svg>
+                                </div>
+                                <div class="icon-pill" title="Options">•••</div>
+                            </div>
+
+                            <div class="card-bottom-gradient" id="cardHudBottom">
+                                <span class="stat-item">
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                                    </svg>
+                                    <span id="dispChats">44.9k</span>
+                                </span>
+                                <span class="stat-item">
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                                    </svg>
+                                    <span id="dispLikes">90</span>
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="card-body" id="cardFooter">
+                            <div class="card-title-row">
+                                <div class="card-name" id="dispName">Airi Tachibana</div>
+                                <span class="bookmark-badge" title="Bookmarked">
+                                    <svg width="11" height="11" viewBox="0 0 24 24" fill="#fff">
+                                        <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+                                    </svg>
+                                </span>
+                            </div>
+                            <div class="card-tagline" id="dispTagline">Your Best Friend Has Been Hiding Something From You.</div>
+                            <div class="card-tags" id="dispTags"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: 3:4 Upload Crop Map -->
+                <div class="preview-col" id="ogCol">
+                    <div class="col-label" style="max-width: 224px;">
+                        <span>3:4 Upload Crop Map</span>
+                        <span id="ogDimLabel">600×800</span>
+                    </div>
+
+                    <div class="og-map-box">
+                        <div class="og-img-stage" id="ogStage">
+                            <div class="cropped-viewport" id="ogViewport">
+                                <img id="ogImg" alt="3:4 Prepared Image" />
+                            </div>
+                            <div class="crop-mask" id="maskTop"></div>
+                            <div class="crop-mask" id="maskBottom"></div>
+                            <div class="crop-mask" id="maskLeft"></div>
+                            <div class="crop-mask" id="maskRight"></div>
+                            <div class="crop-frame" id="cropFrame"></div>
+                        </div>
+                    </div>
+
+                    <p class="og-caption">
+                        The <span>cyan box</span> shows the exact 487&times;437 area visible on Joyland's feed card. Dimmed areas are cropped out.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- DIAGNOSTICS -->
+        <section class="dt-panel">
+            <div class="diag-header">
+                <span class="section-eyebrow">Aspect Ratio &amp; Auto-Crop Diagnostics</span>
+                <span class="crop-summary-pill" id="cropSummaryBadge">3:4 Portrait &rarr; 32.7% Top/Bottom Cut in Feed</span>
+            </div>
+
+            <div class="diag-grid">
+                <div class="diag-card">
+                    <div class="label">Source File Size</div>
+                    <div class="val" id="diagOrigSize">600 × 800 px</div>
+                    <div class="sub" id="diagOrigRatio">Ratio: 0.75 (3:4 Valid)</div>
+                </div>
+                <div class="diag-card">
+                    <div class="label">Joyland Feed Target</div>
+                    <div class="val">487 × 437 px</div>
+                    <div class="sub">Ratio: 1.114 (Landscape)</div>
+                </div>
+                <div class="diag-card">
+                    <div class="label">Vertical Feed Loss</div>
+                    <div class="val danger" id="diagVertLoss">32.7% cut</div>
+                    <div class="sub" id="diagVertSub">Top 16.4% &bull; Btm 16.4%</div>
+                </div>
+                <div class="diag-card">
+                    <div class="label">Horizontal Feed Loss</div>
+                    <div class="val safe" id="diagHorizLoss">0.0% cut</div>
+                    <div class="sub" id="diagHorizSub">Left 0.0% &bull; Right 0.0%</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- EXPLAINER -->
+        <section class="dt-panel info-panel">
+            <h3>How Joyland AI's 3:4 Upload &amp; 487×437 Feed Crop Work</h3>
+            <p>
+                Joyland requires profile uploads in a <strong>3:4</strong> (<code>0.75:1</code>) portrait ratio, then center-crops them into a <strong>487 &times; 437 px</strong> (<code>1.114:1</code>) frame on the feed—cutting <strong>16.4% from the top</strong> and <strong>16.4% from the bottom</strong>. Non-3:4 images automatically open the 3:4 crop modal, and you can click <strong>Edit Crop</strong> anytime or export the result using <strong>Download 3:4 Cropped Image</strong>.
+            </p>
+        </section>
+
+        <!-- CUSTOMIZER FORM -->
+        <section class="dt-panel">
+            <span class="section-eyebrow">Customize Bot Card Preview Text</span>
+            <p class="form-sub">Test how your character's name, tagline, and tags look below the cropped image.</p>
+
+            <div class="form-grid">
+                <div class="field">
+                    <label for="inputName">Character Name</label>
+                    <input type="text" id="inputName" value="Airi Tachibana" />
+                </div>
+
+                <div class="field">
+                    <label for="inputTagline">Short Tagline / Greeting</label>
+                    <textarea id="inputTagline" rows="2">Your Best Friend Has Been Hiding Something From You.</textarea>
+                </div>
+
+                <div class="row-2">
+                    <div class="field">
+                        <label for="inputChats">Chats Badge</label>
+                        <input type="text" id="inputChats" value="44.9k" />
+                    </div>
+                    <div class="field">
+                        <label for="inputLikes">Likes Badge</label>
+                        <input type="text" id="inputLikes" value="90" />
+                    </div>
+                    <label class="checkbox-wrap">
+                        <input type="checkbox" id="inputGallery" checked />
+                        Gallery Icon
+                    </label>
+                </div>
+
+                <div class="field">
+                    <label for="inputTags">Character Tags (comma-separated)</label>
+                    <input type="text" id="inputTags" value="Energetic, Playful, Dandere, Tsundere" />
+                    <div class="preset-tags">
+                        <button type="button" class="preset-btn" data-tag="Romantic">+ Romantic</button>
+                        <button type="button" class="preset-btn" data-tag="Tsundere">+ Tsundere</button>
+                        <button type="button" class="preset-btn" data-tag="Fantasy">+ Fantasy</button>
+                        <button type="button" class="preset-btn" data-tag="Yandere">+ Yandere</button>
+                        <button type="button" class="preset-btn" data-tag="Vampire">+ Vampire</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- NON-3:4 CROPPER MODAL -->
+    <div class="modal-backdrop" id="cropModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h2>3:4 Crop Window — Drag &amp; Select Area</h2>
+                <p>Joyland requires a 3:4 portrait upload. Drag or resize the box to frame your character.</p>
+            </div>
+
+            <div class="cropper-workspace" id="cropperWorkspace">
+                <div class="cropper-img-wrap" id="cropperImgWrap">
+                    <img id="modalImg" alt="Crop Target" />
+                    <div class="sel-box" id="selBox">
+                        <div class="sel-grid"></div>
+                        <span class="sel-label" id="selLabel">3:4</span>
+                        <div class="resize-handle" id="resizeHandle"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <span class="modal-dim-info" id="modalDimInfo">Original: 0 × 0 px</span>
+                <div class="modal-actions">
+                    <button type="button" class="btn" id="modalCancelBtn">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="modalApplyBtn">Apply Crop</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- STATUS TOAST -->
+    <div class="toast-banner" id="toastBanner" role="status" aria-live="polite"></div>
+
+    <!-- Scripts -->
+    <script src="./Javascript/joyland-bot-profile-previewer/sidebar-blocker.js"></script>
+    <script src="./Javascript/joyland-bot-profile-previewer/core-logic.js"></script>
+</body>
+</html>
