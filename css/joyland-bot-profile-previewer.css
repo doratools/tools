@@ -869,57 +869,6 @@ body {
     transform: translate3d(-50%, 0, 0);
 }
 
-.toggle-field {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    height: 40px;
-    justify-content: center;
-}
-
-.toggle-field-label {
-    font-size: 12px;
-    font-weight: 700;
-    color: #cbd5e1;
-    line-height: 1;
-}
-
-.toggle-switch {
-    position: relative;
-    width: 48px;
-    height: 26px;
-    padding: 0;
-    border: 1px solid var(--border-subtle);
-    border-radius: 999px;
-    background: var(--bg-input);
-    cursor: pointer;
-    transition: background var(--anim-dur) var(--anim-ease), border-color 180ms ease;
-    flex-shrink: 0;
-}
-
-.toggle-switch[aria-checked="true"] {
-    border-color: transparent;
-    background: linear-gradient(135deg, var(--accent-lavender), var(--accent-cyan));
-}
-
-.toggle-thumb {
-    position: absolute;
-    top: 2px;
-    left: 2px;
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    background: var(--text-primary);
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
-    transition: transform 200ms var(--anim-ease), background 180ms ease;
-}
-
-.toggle-switch[aria-checked="true"] .toggle-thumb {
-    transform: translateX(22px);
-    background: #05060a;
-}
-
-
 /* =========================================================================
    DEVICE-TAILORED RESPONSIVE BREAKPOINTS (MATCHING index.css)
    ========================================================================= */
