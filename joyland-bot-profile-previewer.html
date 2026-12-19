@@ -106,9 +106,12 @@
                 <div class="tool-title-row">
                     <div class="tool-title-group">
                         <h2>Joyland Bot Profile Previewer</h2>
+                        <p class="tool-subtitle">
+                            Accepts <strong>3:4</strong> images directly; opens a 3:4 crop popup for any non-3:4 image, GIF, or animated WebP.
+                        </p>
                     </div>
                     <div class="badge-row">
-                        <span class="dt-chip">3:4</span>
+                        <span class="dt-chip">3:4 Upload Rule</span>
                         <span class="dt-chip">487 × 437 px Card</span>
                         <span class="dt-chip violet">GIF &amp; Animated WebP</span>
                     </div>
@@ -305,19 +308,10 @@
                         <label for="inputLikes">Likes Badge</label>
                         <input type="text" id="inputLikes" value="90" />
                     </div>
-                    <div class="toggle-field">
-                        <span class="toggle-field-label">Gallery Icon</span>
-                        <button
-                            type="button"
-                            class="toggle-switch"
-                            id="inputGallery"
-                            role="switch"
-                            aria-checked="true"
-                            aria-label="Gallery Icon"
-                        >
-                            <span class="toggle-thumb" aria-hidden="true"></span>
-                        </button>
-                    </div>
+                    <label class="checkbox-wrap">
+                        <input type="checkbox" id="inputGallery" checked />
+                        Gallery Icon
+                    </label>
                 </div>
 
                 <div class="field">
@@ -371,16 +365,5 @@
     <!-- Scripts -->
     <script src="./Javascript/joyland-bot-profile-previewer/sidebar-blocker.js"></script>
     <script src="./Javascript/joyland-bot-profile-previewer/core-logic.js"></script>
-    <script>
-        (function () {
-            const galleryToggle = document.getElementById("inputGallery");
-            if (!galleryToggle) return;
-            galleryToggle.addEventListener("click", () => {
-                const next = galleryToggle.getAttribute("aria-checked") !== "true";
-                galleryToggle.setAttribute("aria-checked", String(next));
-                galleryToggle.dispatchEvent(new Event("change", { bubbles: true }));
-            });
-        })();
-    </script>
 </body>
 </html>
