@@ -305,10 +305,19 @@
                         <label for="inputLikes">Likes Badge</label>
                         <input type="text" id="inputLikes" value="90" />
                     </div>
-                    <label class="checkbox-wrap">
-                        <input type="checkbox" id="inputGallery" checked />
-                        Gallery Icon
-                    </label>
+                    <div class="toggle-field">
+                        <span class="toggle-field-label">Gallery Icon</span>
+                        <button
+                            type="button"
+                            class="toggle-switch"
+                            id="inputGallery"
+                            role="switch"
+                            aria-checked="true"
+                            aria-label="Gallery Icon"
+                        >
+                            <span class="toggle-thumb" aria-hidden="true"></span>
+                        </button>
+                    </div>
                 </div>
 
                 <div class="field">
@@ -362,5 +371,16 @@
     <!-- Scripts -->
     <script src="./Javascript/joyland-bot-profile-previewer/sidebar-blocker.js"></script>
     <script src="./Javascript/joyland-bot-profile-previewer/core-logic.js"></script>
+    <script>
+        (function () {
+            const galleryToggle = document.getElementById("inputGallery");
+            if (!galleryToggle) return;
+            galleryToggle.addEventListener("click", () => {
+                const next = galleryToggle.getAttribute("aria-checked") !== "true";
+                galleryToggle.setAttribute("aria-checked", String(next));
+                galleryToggle.dispatchEvent(new Event("change", { bubbles: true }));
+            });
+        })();
+    </script>
 </body>
 </html>
