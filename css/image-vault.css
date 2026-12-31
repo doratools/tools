@@ -586,6 +586,129 @@ body {
     transform: translate3d(-50%, 0, 0);
 }
 
+.iv-albums-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.iv-album-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    cursor: pointer;
+    transition: border-color 180ms ease, transform 180ms ease;
+}
+
+.iv-album-card:hover {
+    border-color: var(--border-accent);
+    transform: translateY(-2px);
+}
+
+.iv-album-cover {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    background: var(--bg-panel-elevated);
+    overflow: hidden;
+}
+
+.iv-album-cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.iv-album-placeholder {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    place-items: center;
+    color: var(--text-muted);
+    font-size: 26px;
+}
+
+.iv-album-overlay {
+    position: absolute;
+    inset: auto 0 0 0;
+    padding: 20px 10px 8px;
+    background: linear-gradient(180deg, transparent, rgba(5, 6, 10, 0.92));
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 6px;
+}
+
+.iv-album-name {
+    font-size: 13px;
+    font-weight: 800;
+    color: #fff;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.iv-album-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2px;
+    background: var(--bg-main);
+    height: 44px;
+}
+
+.iv-album-strip img,
+.iv-album-strip span {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    background: var(--bg-panel-elevated);
+    display: block;
+}
+
+/* Full-width in-page image view */
+.iv-detail-view {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 100%;
+}
+
+.iv-detail-bar,
+.iv-detail-head,
+.iv-detail-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.iv-detail-hero {
+    width: 100%;
+    background: #070912;
+    border: 1px solid var(--border-subtle);
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+.iv-detail-hero img {
+    width: 100%;
+    height: auto;
+    max-height: 78vh;
+    object-fit: contain;
+    display: block;
+}
+
+.iv-btn-danger {
+    color: #fda4af;
+    background: rgba(244, 63, 94, 0.14);
+    border-color: rgba(244, 63, 94, 0.34);
+}
+
+
 @media (min-width: 1024px) {
     .app-shell {
         padding: calc(var(--header-height) + 24px) 28px 60px;
