@@ -496,6 +496,23 @@ body {
     border-radius: 10px;
 }
 
+/* Custom confirm / alert dialog */
+.iv-dialog-card {
+    max-width: 400px;
+    z-index: 110;
+}
+
+.iv-dialog-card.is-alert {
+    border-color: rgba(244, 63, 94, 0.45);
+}
+
+.iv-dialog-message {
+    font-size: 13.5px;
+    color: #cbd5e1;
+    line-height: 1.55;
+    word-break: break-word;
+}
+
 /* Scrollable Image Viewer & Embed Codes */
 .iv-viewer-scroll {
     overflow-y: auto;
@@ -742,8 +759,6 @@ body {
     opacity: 0.5;
     cursor: not-allowed;
 }
-
-
 
 @media (min-width: 1024px) {
     .app-shell {
