@@ -71,6 +71,7 @@
     const DEFAULT_STORY = [
         "# The Lantern at Midnight",
         "## Rain Against the Window",
+        "https://cdn.jsdelivr.net/gh/d39340803/Dora-@main/Assets/Airi-Tachibana/4.webp",
         "*The brass bell above the quiet café door chimes softly as you step in from the storm, shaking cool droplets from your sleeves.*",
         "Across the dim room, she doesn't look up immediately. Instead, she slides a steaming ceramic mug toward the empty seat opposite hers.",
         '"You\'re seven minutes late," she murmurs, a **knowing smile** lingering at the edge of her voice. "I was starting to wonder if you\'d forgotten ***our midnight truce***."',
