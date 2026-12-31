@@ -27,7 +27,7 @@
         <!-- PURE CSS SIDEBAR TOGGLE INPUT (NO JS FOR OPEN/CLOSE) -->
         <input type="checkbox" id="sidebar-toggle" class="sidebar-toggle-input" aria-hidden="true" />
 
-        <!-- FIXED 100%-WIDTH COMPACT HEADER -->
+        <!-- FIXED 100%-WIDTH COMPACT HEADER (60px) -->
         <header class="top-brand-bar" id="top">
             <div class="brand-left">
                 <label for="sidebar-toggle" class="menu-toggle-btn" id="openSidebarBtn" aria-label="Open Navigation Menu" title="Open Navigation Menu">
@@ -109,7 +109,7 @@
             </div>
         </aside>
 
-        <!-- 2. STICKY LIVE PREVIEW -->
+        <!-- 2. STICKY LIVE PREVIEW (TOP: 60px) -->
         <header class="preview-dock">
             <div class="preview-inner">
                 <div class="preview-bar">
@@ -627,6 +627,127 @@
                 </div>
             </section>
 
+            <!-- STANDALONE IMAGE MODULE (SEPARATE FROM STYLING STUDIO; SHOWN ONLY WHEN <img IS PRESENT) -->
+            <div class="collapse-drawer" id="imageModuleVisibilityDrawer">
+                <div class="collapse-inner">
+                    <section class="panel" id="imageModulePanel" aria-label="Image Module">
+                        <div class="panel-header">
+                            <div class="panel-title-group">
+                                <span class="panel-title">Image Styles</span>
+                            </div>
+                            <div class="toolbar-actions">
+                                <button type="button" class="mini-btn danger-btn" id="resetImageModuleBtn">
+                                    Reset Image
+                                </button>
+                                <label class="switch-wrap">
+                                    <input type="checkbox" class="switch-input" id="imageModuleToggle" />
+                                    <span class="switch-track"><span class="switch-thumb"></span></span>
+                                    <span class="switch-label" id="imageModuleToggleText">Off</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="studio-body collapse-drawer" id="imageModuleBody">
+                            <div class="collapse-inner">
+                                <div class="ctrl-grid-2">
+                                    <div class="field-block">
+                                        <div class="field-label-row">
+                                            <span class="field-label">Width (100% = Default)</span>
+                                            <span class="field-val is-off" id="imgWidthVal">Default (100%)</span>
+                                        </div>
+                                        <input
+                                            type="range"
+                                            class="themed-range"
+                                            id="imgWidthSlider"
+                                            min="10"
+                                            max="100"
+                                            step="1"
+                                            value="100"
+                                        />
+                                    </div>
+
+                                    <div class="field-block">
+                                        <div class="field-label-row">
+                                            <span class="field-label">Aspect Ratio</span>
+                                        </div>
+                                        <button type="button" class="custom-select-btn" id="imgAspectBtn">
+                                            <span id="imgAspectLabel">Default (auto)</span>
+                                            <span class="select-chevron">▼</span>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="ctrl-grid-2">
+                                    <div class="field-block">
+                                        <div class="field-label-row">
+                                            <span class="field-label-right">
+                                                <span class="field-label">Border Radius (25px = Default)</span>
+                                                <button type="button" class="unit-mini-btn" id="imgRadiusUnitBtn">
+                                                    px ▼
+                                                </button>
+                                            </span>
+                                            <span class="field-val is-off" id="imgRadiusVal">Default (25px)</span>
+                                        </div>
+                                        <input
+                                            type="range"
+                                            class="themed-range"
+                                            id="imgRadiusSlider"
+                                            min="0"
+                                            max="100"
+                                            step="1"
+                                            value="25"
+                                        />
+                                    </div>
+
+                                    <div class="field-block">
+                                        <div class="field-label-row">
+                                            <span class="field-label">Border Width (1px = Default)</span>
+                                            <span class="field-val is-off" id="imgBorderSizeVal">Default (1px)</span>
+                                        </div>
+                                        <input
+                                            type="range"
+                                            class="themed-range"
+                                            id="imgBorderSizeSlider"
+                                            min="0"
+                                            max="12"
+                                            step="0.5"
+                                            value="1"
+                                        />
+                                    </div>
+                                </div>
+
+                                <div class="ctrl-grid-2">
+                                    <div class="field-block">
+                                        <div class="field-label-row">
+                                            <span class="field-label">Border Style</span>
+                                        </div>
+                                        <button type="button" class="custom-select-btn" id="imgBorderTypeBtn">
+                                            <span id="imgBorderTypeLabel">Default (solid)</span>
+                                            <span class="select-chevron">▼</span>
+                                        </button>
+                                    </div>
+
+                                    <div class="field-block">
+                                        <div class="field-label-row">
+                                            <span class="field-label">Border Color</span>
+                                        </div>
+                                        <button type="button" class="color-trigger-btn" id="imgBorderColorBtn">
+                                            <span class="color-trigger-left">
+                                                <span class="color-chip-checker"
+                                                    ><span class="color-chip-fill" id="imgBorderColorChip"></span
+                                                ></span>
+                                                <span class="color-hex-text" id="imgBorderColorHex">#00000000</span>
+                                            </span>
+                                            <span class="select-chevron">Edit</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+
             <!-- 5. STORY / CONTENT EDITOR SECTION -->
             <section class="panel" aria-label="Story Content Editor">
                 <div class="panel-header">
@@ -647,6 +768,7 @@
                     <span class="hint-chip"># line → <span>&lt;h1&gt;</span></span>
                     <span class="hint-chip">## line → <span>&lt;h2&gt;</span></span>
                     <span class="hint-chip">### line → <span>&lt;h3&gt;</span></span>
+                    <span class="hint-chip">image/gif link → <span>&lt;img /&gt;</span></span>
                 </div>
 
                 <textarea
@@ -657,6 +779,7 @@
 
 Formatting Guide:
 • Normal text on a line → wrapped in <p>...</p>
+• Image or GIF link on a line → placed outside <p> as <img src=&quot;...&quot; />
 • *text* → wrapped in <i>...</i>
 • **text** → wrapped in <b>...</b>
 • ***text*** → wrapped in <b><i>...</i></b>
@@ -768,7 +891,7 @@ Formatting Guide:
 
         <!-- SIDEBAR COMING-SOON TOAST BANNER (SEPARATE FROM #alertModal) -->
         <div class="sidebar-toast-banner" id="sidebarToastBanner" role="status" aria-live="polite"></div>
-     
+
         <!-- Core-->
         <script src="./Javascript/Greeting-Designer/Core.js"></script>
 
@@ -789,6 +912,9 @@ Formatting Guide:
 
         <!-- background fx styling studio module-->
         <script src="./Javascript/Greeting-Designer/Background-Fx-Styling-Studio-Module.js"></script>
+
+        <!-- standalone image module-->
+        <script src="./Javascript/Greeting-Designer/Image-Module.js"></script>
 
         <!-- sidebar module blocker -->
         <script src="./Javascript/Greeting-Designer/sidebar-module-blocker.js"></script>
