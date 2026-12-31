@@ -9,6 +9,14 @@
     isolation: isolate;
     -webkit-tap-highlight-color: transparent
 }
+#c img {
+    width: var(--iw , 100%);
+    display: block;
+    margin: 20px auto;
+    aspect-ratio: var(--iar, auto);
+    border-radius: var(--ibr, 25px);
+    border: var(--ibs, 1px) var(--ibt, solid) var(--ibc, transparent);
+}
 
 #b {
     padding: 34px;
