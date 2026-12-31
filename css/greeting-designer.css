@@ -5,6 +5,7 @@
 @import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700;800&family=Fira+Code:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&family=Source+Code+Pro:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@300;400;500;600;700&display=swap");
 
 :root {
+    --header-height: 60px;
     --bg: #06070c;
     --surface: #0e121e;
     --surface-solid: #0f1320;
@@ -42,15 +43,17 @@ body {
     overflow-x: clip;
 }
 
+body {
+    padding-top: var(--header-height);
+}
+
 ::-webkit-scrollbar {
     width: 5px;
     height: 5px;
 }
-
 ::-webkit-scrollbar-track {
     background: transparent;
 }
-
 ::-webkit-scrollbar-thumb {
     background: rgba(148, 163, 184, 0.22);
     border-radius: 99px;
@@ -83,64 +86,13 @@ body {
 }
 
 /* ========================
-               TOP TITLE (ABOVE PREVIEW)
-               ======================== */
-.top-brand-bar {
-    max-width: 960px;
-    margin: 0 auto;
-    padding: 12px 14px 8px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-}
-
-.brand-title-block {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-.brand-logo {
-    width: 30px;
-    height: 30px;
-    border-radius: 9px;
-    background: linear-gradient(135deg, var(--accent), var(--accent-2));
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #05070e;
-    font-weight: 900;
-    font-size: 15px;
-    flex-shrink: 0;
-}
-
-.brand-name {
-    font-size: 18px;
-    font-weight: 800;
-    letter-spacing: 0.03em;
-    color: #e0f2fe;
-}
-
-.brand-sub {
-    font-size: 11.5px;
-    color: var(--text-muted);
-    display: none;
-}
-
-@media (min-width: 600px) {
-    .brand-sub {
-        display: inline;
-    }
-}
-
-/* ========================
-               STICKY LIVE PREVIEW
-               ======================== */
+   STICKY LIVE PREVIEW
+   (BELOW 60px HEADER)
+   ======================== */
 .preview-dock {
     position: -webkit-sticky;
     position: sticky;
-    top: 0;
+    top: var(--header-height);
     z-index: 1000;
     background: rgba(7, 9, 16, 0.96);
     border-top: 1px solid var(--border);
@@ -265,8 +217,8 @@ body {
 }
 
 /* ========================
-               MAIN WORKSPACE CONTAINER
-               ======================== */
+   MAIN WORKSPACE CONTAINER
+   ======================== */
 .app-shell {
     max-width: 960px;
     margin: 0 auto;
@@ -318,8 +270,8 @@ body {
 }
 
 /* ========================
-               SEARCH & CATEGORY FILTERS
-               ======================== */
+   SEARCH & CATEGORY FILTERS
+   ======================== */
 .search-wrap {
     position: relative;
     width: 100%;
@@ -446,8 +398,8 @@ body {
 }
 
 /* ========================
-               TEMPLATE GRID & CARDS
-               ======================== */
+   TEMPLATE GRID & CARDS
+   ======================== */
 .template-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -594,8 +546,8 @@ body {
 }
 
 /* ========================
-               STYLING STUDIO & CONTROLS
-               ======================== */
+   STYLING STUDIO & CONTROLS
+   ======================== */
 .studio-body {
     padding-top: 4px;
     border-top: 1px solid var(--border);
@@ -729,12 +681,12 @@ body {
     transition: transform 0.18s var(--ease-css), background-color 0.16s var(--ease-css);
 }
 
-.switch-input:checked+.switch-track {
+.switch-input:checked + .switch-track {
     background: linear-gradient(135deg, var(--accent), var(--accent-2));
     border-color: transparent;
 }
 
-.switch-input:checked+.switch-track .switch-thumb {
+.switch-input:checked + .switch-track .switch-thumb {
     transform: translateX(18px);
     background: #05070e;
 }
@@ -745,7 +697,7 @@ body {
     color: var(--text-muted);
 }
 
-.switch-input:checked~.switch-label {
+.switch-input:checked ~ .switch-label {
     color: var(--accent);
 }
 
@@ -916,11 +868,13 @@ body {
     width: 100%;
     height: 6px;
     border-radius: 99px;
-    background: linear-gradient(90deg,
-            var(--accent) 0%,
-            var(--accent) var(--fill, 50%),
-            #1e263d var(--fill, 50%),
-            #1e263d 100%);
+    background: linear-gradient(
+        90deg,
+        var(--accent) 0%,
+        var(--accent) var(--fill, 50%),
+        #1e263d var(--fill, 50%),
+        #1e263d 100%
+    );
     outline: none;
     cursor: pointer;
     margin: 6px 0;
@@ -949,14 +903,13 @@ body {
 }
 
 /* ========================
-               PURE CSS MODALS
-               ======================== */
+   PURE CSS MODALS
+   ======================== */
 @keyframes modalPopIn {
     from {
         opacity: 0;
         transform: translateY(8px) scale(0.98);
     }
-
     to {
         opacity: 1;
         transform: translateY(0) scale(1);
@@ -1142,14 +1095,16 @@ body {
     width: 100%;
     height: 16px;
     border-radius: 99px;
-    background: linear-gradient(to right,
-            #ff0000 0%,
-            #ffff00 17%,
-            #00ff00 33%,
-            #00ffff 50%,
-            #0000ff 67%,
-            #ff00ff 83%,
-            #ff0000 100%);
+    background: linear-gradient(
+        to right,
+        #ff0000 0%,
+        #ffff00 17%,
+        #00ff00 33%,
+        #00ffff 50%,
+        #0000ff 67%,
+        #ff00ff 83%,
+        #ff0000 100%
+    );
     cursor: pointer;
     touch-action: none;
     border: 1px solid rgba(255, 255, 255, 0.18);
@@ -1250,8 +1205,8 @@ body {
 }
 
 /* ========================
-               STORY & CODE OUTPUT
-               ======================== */
+   STORY & CODE OUTPUT
+   ======================== */
 .format-hints {
     display: flex;
     flex-wrap: wrap;
