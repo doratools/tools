@@ -708,6 +708,42 @@ body {
     border-color: rgba(244, 63, 94, 0.34);
 }
 
+.iv-album-card,
+.iv-image-tile {
+    position: relative;
+}
+
+.iv-grid-delete-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 4;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    border: 1px solid rgba(244, 63, 94, 0.45);
+    background: rgba(15, 19, 32, 0.88);
+    color: #fda4af;
+    font-size: 14px;
+    line-height: 1;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    backdrop-filter: blur(4px);
+    transition: transform 150ms ease, background 150ms ease;
+}
+
+.iv-grid-delete-btn:hover {
+    background: rgba(244, 63, 94, 0.25);
+    transform: scale(1.06);
+}
+
+.iv-grid-delete-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+
 
 @media (min-width: 1024px) {
     .app-shell {
