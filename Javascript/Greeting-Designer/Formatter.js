@@ -7,6 +7,10 @@
         return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     }
 
+    function escapeAttr(str) {
+        return str.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
     function parseInline(text) {
         let out = escapeHtml(text);
         out = out.replace(/\*\*\*([\s\S]+?)\*\*\*/g, "<b><i>$1</i></b>");
@@ -15,10 +19,28 @@
         return out;
     }
 
+    function extractStandaloneImageUrl(line) {
+        const trimmed = line.trim();
+        if (!trimmed) return "";
+
+        // Markdown image syntax on its own line: ![alt](url)
+        const mdMatch = trimmed.match(/^!\[[^\]]*\]\((\S+)\)$/);
+        const candidate = mdMatch ? mdMatch[1] : trimmed;
+
+        if (typeof GD.validateImageLink === "function") {
+            const res = GD.validateImageLink(candidate);
+            if (res && res.valid) {
+                return candidate.replace(/['"\\]/g, "");
+            }
+        }
+        return "";
+    }
+
     function formatStoryAndDetectElements(rawText) {
         const lines = rawText.split(/\r?\n/);
         const htmlParts = [];
         const found = new Set();
+        let hasImg = false;
 
         for (let i = 0; i < lines.length; i++) {
             const trimmed = lines[i].trim();
@@ -34,22 +56,31 @@
                 found.add("h1");
                 htmlParts.push("<h1>" + parseInline(trimmed.replace(/^#\s+/, "")) + "</h1>");
             } else {
-                found.add("p");
-                htmlParts.push("<p>" + parseInline(trimmed) + "</p>");
+                const imgUrl = extractStandaloneImageUrl(trimmed);
+                if (imgUrl) {
+                    hasImg = true;
+                    htmlParts.push(`<img src="${escapeAttr(imgUrl)}" />`);
+                } else {
+                    found.add("p");
+                    htmlParts.push("<p>" + parseInline(trimmed) + "</p>");
+                }
             }
         }
 
         const html = htmlParts.join("");
         if (/<i>/.test(html)) found.add("i");
         if (/<b>/.test(html)) found.add("b");
+        if (/<img\b/i.test(html)) hasImg = true;
 
         const ordered = ["h1", "h2", "h3", "p", "i", "b"].filter((t) => found.has(t));
-        return { html, presentElements: ordered };
+        return { html, presentElements: ordered, hasImg };
     }
 
     GD.formatter = {
         escapeHtml,
+        escapeAttr,
         parseInline,
+        extractStandaloneImageUrl,
         formatStoryAndDetectElements,
     };
 })();
