@@ -246,6 +246,18 @@
         bgPosX: 50,
         bgPosY: 50,
         bgZoom: 100,
+        hasImg: false,
+        imgModule: {
+            enabled: false,
+            width: 100,
+            aspectRatio: "",
+            radius: 25,
+            radiusUnit: "px",
+            borderSize: 1,
+            borderType: "solid",
+            borderColor: "#00000000",
+            borderColorChanged: false,
+        },
     };
 
     const els = {
@@ -343,6 +355,26 @@
         bgPosYVal: document.getElementById("bgPosYVal"),
         bgZoomSlider: document.getElementById("bgZoomSlider"),
         bgZoomVal: document.getElementById("bgZoomVal"),
+        imageModuleVisibilityDrawer: document.getElementById("imageModuleVisibilityDrawer"),
+        imageModulePanel: document.getElementById("imageModulePanel"),
+        imageModuleToggle: document.getElementById("imageModuleToggle"),
+        imageModuleToggleText: document.getElementById("imageModuleToggleText"),
+        imageModuleBody: document.getElementById("imageModuleBody"),
+        resetImageModuleBtn: document.getElementById("resetImageModuleBtn"),
+        imgWidthSlider: document.getElementById("imgWidthSlider"),
+        imgWidthVal: document.getElementById("imgWidthVal"),
+        imgAspectBtn: document.getElementById("imgAspectBtn"),
+        imgAspectLabel: document.getElementById("imgAspectLabel"),
+        imgRadiusSlider: document.getElementById("imgRadiusSlider"),
+        imgRadiusVal: document.getElementById("imgRadiusVal"),
+        imgRadiusUnitBtn: document.getElementById("imgRadiusUnitBtn"),
+        imgBorderSizeSlider: document.getElementById("imgBorderSizeSlider"),
+        imgBorderSizeVal: document.getElementById("imgBorderSizeVal"),
+        imgBorderTypeBtn: document.getElementById("imgBorderTypeBtn"),
+        imgBorderTypeLabel: document.getElementById("imgBorderTypeLabel"),
+        imgBorderColorBtn: document.getElementById("imgBorderColorBtn"),
+        imgBorderColorChip: document.getElementById("imgBorderColorChip"),
+        imgBorderColorHex: document.getElementById("imgBorderColorHex"),
         storyInput: document.getElementById("storyInput"),
         resetStoryBtn: document.getElementById("resetStoryBtn"),
         clearStoryBtn: document.getElementById("clearStoryBtn"),
@@ -629,10 +661,22 @@
         return `<div id="${outerId}"><div id="b">${prefix}${wrappedStory}${extra}</div></div>`;
     }
 
-    function buildTemplateCode(tpl, mergedStyle, storyHtml, bgFxData) {
-        const fx = bgFxData || { linkTag: "", topCssRule: "" };
+    function mergeTopCssRule(bgFxRule, imgVars) {
+        const parts = [];
+        if (bgFxRule) {
+            const inner = bgFxRule.replace(/^#c\s*\{|\}$/g, "").trim();
+            if (inner) parts.push(inner);
+        }
+        if (Array.isArray(imgVars) && imgVars.length > 0) {
+            parts.push(imgVars.join(""));
+        }
+        return parts.length > 0 ? `#c{${parts.join("")}}` : "";
+    }
+
+    function buildTemplateCode(tpl, mergedStyle, storyHtml, bgFxData, topCssRule) {
+        const fx = bgFxData || { linkTag: "" };
         const prefixLink = fx.linkTag ? `${fx.linkTag}\n` : "";
-        const topRule = fx.topCssRule ? `${fx.topCssRule}\n` : "";
+        const topRule = topCssRule ? `${topCssRule}\n` : "";
         return (
             `${prefixLink}<link rel="stylesheet" href="${tpl.css}">\n` +
             `<style>\n${topRule}${mergedStyle}\n</style>\n` +
@@ -650,7 +694,15 @@
 
     function updateLiveOutput() {
         const tpl = getSelectedTemplate();
-        const { html: storyHtml, presentElements } = GD.formatter.formatStoryAndDetectElements(els.storyInput.value);
+        const {
+            html: storyHtml,
+            presentElements,
+            hasImg,
+        } = GD.formatter.formatStoryAndDetectElements(els.storyInput.value);
+
+        if (GD.imgModule && typeof GD.imgModule.syncImageModuleVisibility === "function") {
+            GD.imgModule.syncImageModuleVisibility(hasImg);
+        }
 
         GD.textStyles.syncTargetElementDropdown(presentElements);
         GD.textStyles.syncStudioControlsToTarget();
@@ -659,13 +711,23 @@
             GD.bgFx.syncBgFxControls();
         }
 
+        if (GD.imgModule && typeof GD.imgModule.syncImageModuleControls === "function") {
+            GD.imgModule.syncImageModuleControls();
+        }
+
         const mergedStyle = GD.textStyles.buildMergedInternalCss(tpl, presentElements);
         const bgFxData =
             GD.bgFx && typeof GD.bgFx.getBgFxOutput === "function"
                 ? GD.bgFx.getBgFxOutput()
                 : { linkTag: "", cssHref: "", topCssRule: "" };
 
-        const fullCode = buildTemplateCode(tpl, mergedStyle, storyHtml, bgFxData);
+        const imgVars =
+            hasImg && GD.imgModule && typeof GD.imgModule.getImageModuleVars === "function"
+                ? GD.imgModule.getImageModuleVars()
+                : [];
+
+        const combinedTopRule = mergeTopCssRule(bgFxData.topCssRule, imgVars);
+        const fullCode = buildTemplateCode(tpl, mergedStyle, storyHtml, bgFxData, combinedTopRule);
 
         els.codeOutput.value = fullCode;
         const len = fullCode.length;
@@ -688,7 +750,7 @@
         if (GD.preview && typeof GD.preview.renderPreviewFrame === "function") {
             GD.preview.renderPreviewFrame(
                 tpl,
-                `${bgFxData.topCssRule ? bgFxData.topCssRule + "\n" : ""}${mergedStyle}`,
+                `${combinedTopRule ? combinedTopRule + "\n" : ""}${mergedStyle}`,
                 storyHtml,
                 bgFxData.cssHref
             );
@@ -1017,6 +1079,9 @@
         if (GD.bgFx && typeof GD.bgFx.initBgFx === "function") {
             GD.bgFx.initBgFx();
         }
+        if (GD.imgModule && typeof GD.imgModule.initImageModule === "function") {
+            GD.imgModule.initImageModule();
+        }
         els.storyInput.value = DEFAULT_STORY;
         renderCategories();
         renderTemplates();
@@ -1044,6 +1109,7 @@
         getTemplateBaseForTag,
         getSelectedTemplate,
         renderTemplateMarkup,
+        mergeTopCssRule,
         buildTemplateCode,
         updateSliderVisual,
         updateLiveOutput,
