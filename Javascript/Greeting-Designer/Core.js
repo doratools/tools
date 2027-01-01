@@ -672,7 +672,7 @@
                 : 1.5;
 
             tags[tag] = {
-                hasColor: Boolean(rawColor && rawColor.trim()),
+                hasColor: Boolean(rawColor),
                 color: rawColor ? normalizeHex(rawColor) : null,
                 fontSize,
                 letterSpacing,
@@ -805,15 +805,7 @@
                 if (!state.imgModule.borderTypeChanged) state.imgModule.borderType = imgBase.borderType;
             }
 
-            if (GD.textStyles && typeof GD.textStyles.syncStudioControlsToTarget === "function") {
-                GD.textStyles.syncStudioControlsToTarget();
-            }
-            if (GD.bgFx && typeof GD.bgFx.syncBgFxControls === "function") {
-                GD.bgFx.syncBgFxControls();
-            }
-            if (GD.imgModule && typeof GD.imgModule.syncImageModuleControls === "function") {
-                GD.imgModule.syncImageModuleControls();
-            }
+            scheduleLiveUpdate();
         });
     }
 
@@ -857,15 +849,13 @@
                 ? state.externalCssBaselines.tags[tag]
                 : null;
 
-        const hasOriginalColor = Boolean(colorProp);
         const hasExternalColor = Boolean(extBase && extBase.hasColor);
+        const hasOriginalColor = Boolean(colorProp) || hasExternalColor;
 
-        let defaultColor = colorProp
-            ? normalizeHex(colorProp.val)
-            : hasExternalColor && extBase.color
-              ? extBase.color
-              : null;
-
+        let defaultColor = colorProp ? normalizeHex(colorProp.val) : null;
+        if (!defaultColor && extBase && extBase.color) {
+            defaultColor = extBase.color;
+        }
         if (!defaultColor && (tag === "h2" || tag === "h3")) {
             defaultColor = computeHeadingComplementColor(tpl);
         }
