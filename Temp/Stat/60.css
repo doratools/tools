@@ -47,6 +47,7 @@
     margin: 12px 0;
     width: 100%;
     text-align: center;
+    font-size: 15px;
 }
 #b h1 {
     font-style: italic;
@@ -54,7 +55,7 @@
 }
 #b h2 {
     color: #cba88f;
-    font-size: 11px;
+    font-size: 18px;
     letter-spacing: 5px;
 }
 #b p {
@@ -65,7 +66,7 @@
 }
 #b h3 {
     color: #cba68c;
-    font-size: 10px;
+    font-size: 15px;
     letter-spacing: 3px;
     border-top: 1px solid #80685c;
     padding-top: 15px;

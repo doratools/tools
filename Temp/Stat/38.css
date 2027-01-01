@@ -47,15 +47,17 @@
     margin: 12px 0;
     width: 100%;
     text-align: center;
+    font-size: 15px;
 }
 #b h1 {
     font-weight: normal;
 }
 #b h2 {
-    font: 10px Arial;
+    font: 18px Arial;
     letter-spacing: 5px;
     color: #9a8062;
     text-transform: uppercase;
+    font-size: 18px;
 }
 #b p {
     font-family: "Inter", sans-serif;
@@ -64,9 +66,10 @@
     line-height: 1.95;
 }
 #b h3 {
-    font: 10px Arial;
+    font: 15px Arial;
     letter-spacing: 3px;
     color: #927657;
     border-top: 1px solid #c5b49b;
     padding-top: 17px;
+    font-size: 15px;
 }

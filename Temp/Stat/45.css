@@ -49,12 +49,13 @@
     margin: 12px 0;
     width: 100%;
     text-align: center;
+    font-size: 15px;
 }
 #b h1 {
     font-weight: 400;
 }
 #b h2 {
-    font-size: 11px;
+    font-size: 18px;
     color: #8bc6df;
     letter-spacing: 5px;
 }
@@ -65,7 +66,7 @@
     line-height: 1.9;
 }
 #b h3 {
-    font-size: 11px;
+    font-size: 15px;
     letter-spacing: 3px;
     color: #8bc6df;
 }

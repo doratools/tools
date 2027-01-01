@@ -47,12 +47,13 @@
     margin: 12px 0;
     width: 100%;
     text-align: center;
+    font-size: 15px;
 }
 #b h1 {
     letter-spacing: 1px;
 }
 #b h2 {
-    font-size: 13px;
+    font-size: 18px;
     letter-spacing: 4px;
     text-transform: uppercase;
     color: #a99acb;
@@ -64,7 +65,7 @@
     line-height: 1.85;
 }
 #b h3 {
-    font-size: 11px;
+    font-size: 15px;
     letter-spacing: 3px;
     color: #b6a4d5;
     border-top: 1px solid #695b81;
