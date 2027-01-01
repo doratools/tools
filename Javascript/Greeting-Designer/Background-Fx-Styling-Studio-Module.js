@@ -49,21 +49,20 @@
     ];
 
     const BG_FX_GROUPS = [
-        {
-            divider: "Selection",
-            items: [{ label: "None", value: "" }],
-        },
+        { divider: "Selection", items: [{ label: "None", value: "" }] },
         {
             divider: "Background Fx (1 – 40)",
-            items: BG_FX_LIST.map((item) => ({
-                label: item.name,
-                value: item.id,
-            })),
+            items: BG_FX_LIST.map((item) => ({ label: item.name, value: item.id })),
         },
     ];
 
     function getBgBase() {
-        return (GD.state.computedBases && GD.state.computedBases.bg) || { posX: 50, posY: 50, zoom: 100 };
+        const { state, getSelectedTemplate } = GD;
+        const tpl = getSelectedTemplate();
+        if (state.externalCssBaselines && state.externalCssBaselines.url === tpl.css && state.externalCssBaselines.bg) {
+            return state.externalCssBaselines.bg;
+        }
+        return { posX: 50, posY: 50, zoom: 100 };
     }
 
     function getSelectedBgFxItem() {
@@ -110,7 +109,6 @@
         }
 
         const topCssRule = cVars.length > 0 ? `#c{${cVars.join("")}}` : "";
-
         return { linkTag, cssHref, topCssRule };
     }
 
@@ -214,10 +212,7 @@
                 message: "Reset Background Fx, Color 1 / Color 2, and Background Image settings back to default?",
                 cancelText: "Cancel",
                 confirmText: "Reset BgFx",
-                onConfirm: () => {
-                    resetBgFxToDefault();
-                    scheduleLiveUpdate();
-                },
+                onConfirm: () => { resetBgFxToDefault(); scheduleLiveUpdate(); },
             });
         });
 
@@ -226,10 +221,7 @@
                 title: "Select Background Fx",
                 groups: BG_FX_GROUPS,
                 currentValue: state.bgFxSelected,
-                onSelect: (val) => {
-                    state.bgFxSelected = val;
-                    scheduleLiveUpdate();
-                },
+                onSelect: (val) => { state.bgFxSelected = val; scheduleLiveUpdate(); },
             });
         });
 
@@ -237,10 +229,7 @@
             stylingStudio.openColorPicker({
                 title: "Background Fx — Color 1 (--c1)",
                 initialHex: state.bgFxColor1,
-                onApply: (hex) => {
-                    state.bgFxColor1 = hex;
-                    scheduleLiveUpdate();
-                },
+                onApply: (hex) => { state.bgFxColor1 = hex; scheduleLiveUpdate(); },
             });
         });
 
@@ -248,10 +237,7 @@
             stylingStudio.openColorPicker({
                 title: "Background Fx — Color 2 (--c2)",
                 initialHex: state.bgFxColor2,
-                onApply: (hex) => {
-                    state.bgFxColor2 = hex;
-                    scheduleLiveUpdate();
-                },
+                onApply: (hex) => { state.bgFxColor2 = hex; scheduleLiveUpdate(); },
             });
         });
 
