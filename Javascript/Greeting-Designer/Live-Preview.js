@@ -42,16 +42,6 @@
 </body>
 </html>`);
         doc.close();
-
-        const extLink = doc.getElementById("tpl-ext-css");
-        const bgFxLink = doc.getElementById("bgfx-ext-css");
-        const onCssLoad = () => {
-            if (typeof GD.syncControlsAfterStylesheetLoad === "function") {
-                requestAnimationFrame(() => GD.syncControlsAfterStylesheetLoad());
-            }
-        };
-        if (extLink) extLink.addEventListener("load", onCssLoad);
-        if (bgFxLink) bgFxLink.addEventListener("load", onCssLoad);
     }
 
     function renderPreviewFrame(tpl, mergedStyle, storyHtml, bgFxHref) {
@@ -79,9 +69,6 @@
             extLink.setAttribute("href", tpl.css);
             mount.innerHTML = renderTemplateMarkup(tpl, storyHtml);
             state.lastRenderedTemplateId = tpl.id;
-            if (typeof GD.syncControlsAfterStylesheetLoad === "function") {
-                requestAnimationFrame(() => GD.syncControlsAfterStylesheetLoad());
-            }
         } else {
             const bEl = frameDoc.getElementById("b");
             const wrappedStory = tpl.wrapStoryIn ? `<div ${tpl.wrapStoryIn}>${storyHtml}</div>` : storyHtml;
@@ -89,9 +76,6 @@
                 bEl.innerHTML = `${tpl.prefixHtml || ""}${wrappedStory}${tpl.extraHtml || ""}`;
             } else {
                 mount.innerHTML = renderTemplateMarkup(tpl, storyHtml);
-            }
-            if (typeof GD.syncControlsAfterStylesheetLoad === "function") {
-                requestAnimationFrame(() => GD.syncControlsAfterStylesheetLoad());
             }
         }
     }
