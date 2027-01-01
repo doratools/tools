@@ -1,0 +1,70 @@
+@import url("https://fonts.googleapis.com/css2?family=Playfair+Display:wght@300;400;500;600;700;800&family=Cinzel:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@300;400;500;600;700&family=Merriweather:wght@300;400;700;800&family=Lora:wght@400;500;600;700&family=Libre+Baskerville:wght@400;700&family=EB+Garamond:wght@400;500;600;700;800&family=Bodoni+Moda:wght@400;500;600;700;800&family=Prata&family=Marcellus&family=Spectral:wght@300;400;600;700&family=Cardo:wght@400;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@300;400;500;600;700;800&family=Montserrat:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Raleway:wght@300;400;500;600;700;800&family=DM+Sans:wght@300;400;500;600;700;800&family=Quicksand:wght@300;400;500;600;700&family=Nunito:wght@300;400;500;600;700;800&family=Manrope:wght@300;400;500;600;700;800&family=Work+Sans:wght@300;400;500;600;700;800&family=Mulish:wght@300;400;500;600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800&family=Rajdhani:wght@300;400;500;600;700&family=Space+Grotesk:wght@300;400;500;600;700&family=Syncopate:wght@400;700&family=Bebas+Neue&family=Abril+Fatface&family=Unbounded:wght@300;400;500;600;700;800&family=Press+Start+2P&family=Chakra+Petch:wght@300;400;500;600;700&family=Audiowide&family=Cinzel+Decorative:wght@400;700;900&family=Righteous&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Great+Vibes&family=Dancing+Script:wght@400;500;600;700&family=Alex+Brush&family=Parisienne&family=Sacramento&family=Satisfy&family=Caveat:wght@400;500;600;700&family=Allura&family=Tangerine:wght@400;700&family=Pacifico&family=Courgette&family=Kalam:wght@300;400;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700;800&family=Fira+Code:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&family=Source+Code+Pro:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@300;400;500;600;700&display=swap");
+#c {
+    position: relative;
+    border-radius: 12px;
+    background: #100b24;
+    border: 1px solid #8a54c9;
+    box-shadow: 0 10px 30px #000555;
+    min-height: 155px;
+    overflow: hidden;
+    isolation: isolate;
+    padding: 20px;
+    font-family: Georgia, serif;
+}
+#c img {
+    width: var(--iw, 100%);
+    display: block;
+    margin: 20px auto;
+    aspect-ratio: var(--iar, auto);
+    border-radius: var(--ibr, 0px);
+    border: var(--ibs, 1px) var(--ibt, solid) var(--ibc, #a875ec);
+    box-shadow: 0 0 15px #9c5dff55;
+}
+#b {
+    padding: 23px;
+    width: 100%;
+    height: 100%;
+    min-height: 155px;
+    position: relative;
+    background-image: var(--bg), linear-gradient(145deg, #24113e, #10142d);
+    background-position: var(--bgp, 50% 50%);
+    background-size: var(--bgs, cover);
+    background-repeat: no-repeat;
+    border: 1px solid #ae70ff;
+    border-radius: 8px;
+    box-shadow: 0 0 12px #b65cff88, 0 0 35px #723dce44;
+}
+#b * {
+    position: relative;
+    z-index: 3;
+}
+#b h1, #b h2, #b h3 {
+    font-family: "Cormorant Garamond", serif;
+    margin: 12px 0;
+    width: 100%;
+    text-align: center;
+}
+#b h1 {
+    font-style: italic;
+    text-shadow: 0 0 12px #b85cff;
+}
+#b h2 {
+    color: #9f8bd9;
+    font-size: 11px;
+    letter-spacing: 4px;
+}
+#b p {
+    font-family: "Inter", sans-serif;
+    width: 100%;
+    margin: 10px 0 0 0;
+    line-height: 1.9;
+}
+#b h3 {
+    color: #bd94f0;
+    font-size: 10px;
+    letter-spacing: 3px;
+}
