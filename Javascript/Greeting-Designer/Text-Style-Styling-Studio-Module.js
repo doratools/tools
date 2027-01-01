@@ -16,8 +16,10 @@
                 textAlign: "",
                 fontSize: base.fontSize,
                 fontSizeChanged: false,
-                letterSpacing: 0,
-                lineHeight: 1.5,
+                letterSpacing: base.letterSpacing,
+                letterSpacingChanged: false,
+                lineHeight: base.lineHeight,
+                lineHeightChanged: false,
                 glowEnabled: false,
                 glowColor: "#38BDF8CC",
                 glowIntensity: 12,
@@ -78,7 +80,7 @@
                 setOrReplaceProp("color", cfg.color.toLowerCase());
             }
 
-            if (cfg.fontSizeChanged) {
+            if (cfg.fontSizeChanged && Number(cfg.fontSize) !== Number(base.fontSize)) {
                 setOrReplaceProp("font-size", `${cfg.fontSize}px`);
             }
 
@@ -94,13 +96,13 @@
                 setOrReplaceProp("text-align", cfg.textAlign);
             }
 
-            if (Number(cfg.letterSpacing) !== 0) {
+            if (cfg.letterSpacingChanged && Number(cfg.letterSpacing) !== Number(base.letterSpacing)) {
                 setOrReplaceProp("letter-spacing", `${cfg.letterSpacing}px`);
             } else {
                 removeProp("letter-spacing");
             }
 
-            if (Number(cfg.lineHeight) !== 1.5) {
+            if (cfg.lineHeightChanged && Number(cfg.lineHeight) !== Number(base.lineHeight)) {
                 setOrReplaceProp("line-height", `${cfg.lineHeight}`);
             } else {
                 removeProp("line-height");
@@ -212,6 +214,10 @@
             cfg.color = computeHeadingComplementColor(tpl);
         }
 
+        if (!cfg.fontSizeChanged) cfg.fontSize = base.fontSize;
+        if (!cfg.letterSpacingChanged) cfg.letterSpacing = base.letterSpacing;
+        if (!cfg.lineHeightChanged) cfg.lineHeight = base.lineHeight;
+
         if (state.presentElements.length === 0) {
             els.targetElLabel.textContent = "None present";
         } else {
@@ -235,12 +241,18 @@
         els.textAlignLabel.textContent = aHit ? aHit.label : "Default";
 
         els.fontSizeSlider.value = cfg.fontSize;
-        els.fontSizeVal.textContent = `${cfg.fontSize}px`;
+        if (!cfg.fontSizeChanged || Number(cfg.fontSize) === Number(base.fontSize)) {
+            els.fontSizeVal.textContent = `Default (${base.fontSize}px)`;
+            els.fontSizeVal.classList.add("is-off");
+        } else {
+            els.fontSizeVal.textContent = `${cfg.fontSize}px`;
+            els.fontSizeVal.classList.remove("is-off");
+        }
         updateSliderVisual(els.fontSizeSlider);
 
         els.letterSpacingSlider.value = cfg.letterSpacing;
-        if (Number(cfg.letterSpacing) === 0) {
-            els.letterSpacingVal.textContent = "Off (0px)";
+        if (!cfg.letterSpacingChanged || Number(cfg.letterSpacing) === Number(base.letterSpacing)) {
+            els.letterSpacingVal.textContent = `Off (${base.letterSpacing}px)`;
             els.letterSpacingVal.classList.add("is-off");
         } else {
             els.letterSpacingVal.textContent = `${cfg.letterSpacing}px`;
@@ -249,8 +261,8 @@
         updateSliderVisual(els.letterSpacingSlider);
 
         els.lineHeightSlider.value = cfg.lineHeight;
-        if (Number(cfg.lineHeight) === 1.5) {
-            els.lineHeightVal.textContent = "Off (1.5)";
+        if (!cfg.lineHeightChanged || Number(cfg.lineHeight) === Number(base.lineHeight)) {
+            els.lineHeightVal.textContent = `Off (${base.lineHeight})`;
             els.lineHeightVal.classList.add("is-off");
         } else {
             els.lineHeightVal.textContent = `${cfg.lineHeight}`;
@@ -307,6 +319,8 @@
             FONT_GROUPS,
             WEIGHT_OPTIONS,
             ALIGN_OPTIONS,
+            getSelectedTemplate,
+            getTemplateBaseForTag,
             scheduleLiveUpdate,
             openCustomDropdown,
             showCustomDialog,
@@ -415,20 +429,28 @@
 
         els.fontSizeSlider.addEventListener("input", () => {
             const cfg = getTagState(state.targetEl);
-            cfg.fontSize = Number(els.fontSizeSlider.value);
-            cfg.fontSizeChanged = true;
+            const base = getTemplateBaseForTag(getSelectedTemplate(), state.targetEl);
+            const nextVal = Number(els.fontSizeSlider.value);
+            cfg.fontSize = nextVal;
+            cfg.fontSizeChanged = nextVal !== Number(base.fontSize);
             scheduleLiveUpdate();
         });
 
         els.letterSpacingSlider.addEventListener("input", () => {
             const cfg = getTagState(state.targetEl);
-            cfg.letterSpacing = Number(els.letterSpacingSlider.value);
+            const base = getTemplateBaseForTag(getSelectedTemplate(), state.targetEl);
+            const nextVal = Number(els.letterSpacingSlider.value);
+            cfg.letterSpacing = nextVal;
+            cfg.letterSpacingChanged = nextVal !== Number(base.letterSpacing);
             scheduleLiveUpdate();
         });
 
         els.lineHeightSlider.addEventListener("input", () => {
             const cfg = getTagState(state.targetEl);
-            cfg.lineHeight = Number(els.lineHeightSlider.value);
+            const base = getTemplateBaseForTag(getSelectedTemplate(), state.targetEl);
+            const nextVal = Number(els.lineHeightSlider.value);
+            cfg.lineHeight = nextVal;
+            cfg.lineHeightChanged = nextVal !== Number(base.lineHeight);
             scheduleLiveUpdate();
         });
 
