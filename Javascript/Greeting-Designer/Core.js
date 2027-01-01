@@ -245,19 +245,32 @@
         bgImageEnabled: false,
         bgImageUrl: "",
         bgPosX: 50,
+        bgPosXChanged: false,
         bgPosY: 50,
+        bgPosYChanged: false,
         bgZoom: 100,
+        bgZoomChanged: false,
         hasImg: false,
         imgModule: {
             enabled: false,
             width: 100,
+            widthChanged: false,
             aspectRatio: "",
+            aspectRatioChanged: false,
             radius: 25,
             radiusUnit: "px",
+            radiusChanged: false,
             borderSize: 1,
+            borderSizeChanged: false,
             borderType: "solid",
+            borderTypeChanged: false,
             borderColor: "#00000000",
             borderColorChanged: false,
+        },
+        computedBases: {
+            tags: {},
+            bg: { posX: 50, posY: 50, zoom: 100 },
+            img: { width: 100, radius: 25, radiusUnit: "px", borderSize: 1, borderType: "solid" },
         },
     };
 
@@ -433,7 +446,11 @@
         try {
             parsed = new URL(trimmed);
         } catch {
-            return { valid: false, reason: "invalid_url", message: "Invalid link. Enter a valid http(s):// image or GIF URL." };
+            return {
+                valid: false,
+                reason: "invalid_url",
+                message: "Invalid link. Enter a valid http(s):// image or GIF URL.",
+            };
         }
 
         if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
@@ -622,12 +639,143 @@
         return "#7DD3FC";
     }
 
+    function clampVal(val, min, max) {
+        return Math.max(min, Math.min(max, val));
+    }
+
+    function roundStep(val, step) {
+        const s = step || 1;
+        return Math.round(val / s) * s;
+    }
+
+    function getComputedTagBaseFromPreview(tag) {
+        try {
+            const frameDoc = els.previewFrame.contentDocument;
+            const frameWin = els.previewFrame.contentWindow;
+            if (!frameDoc || !frameWin) return null;
+            const el = frameDoc.querySelector(`#b ${tag}`);
+            if (!el) return null;
+            const cs = frameWin.getComputedStyle(el);
+
+            const fontSize = parseFloat(cs.fontSize);
+            const rawLS = cs.letterSpacing;
+            const letterSpacing = rawLS === "normal" || !rawLS ? 0 : parseFloat(rawLS);
+            const rawLH = cs.lineHeight;
+            let lineHeight = 1.5;
+            if (rawLH && rawLH !== "normal" && Number.isFinite(fontSize) && fontSize > 0) {
+                lineHeight = parseFloat(rawLH) / fontSize;
+            }
+
+            return {
+                fontSize: Number.isFinite(fontSize) ? roundStep(clampVal(fontSize, 10, 64), 1) : null,
+                letterSpacing: Number.isFinite(letterSpacing) ? roundStep(clampVal(letterSpacing, -2, 12), 0.5) : 0,
+                lineHeight: Number.isFinite(lineHeight) ? Math.round(clampVal(lineHeight, 1.0, 2.5) * 10) / 10 : 1.5,
+            };
+        } catch {
+            return null;
+        }
+    }
+
+    function getComputedBgBaseFromPreview() {
+        const fallback = { posX: 50, posY: 50, zoom: 100 };
+        try {
+            const frameDoc = els.previewFrame.contentDocument;
+            const frameWin = els.previewFrame.contentWindow;
+            if (!frameDoc || !frameWin) return fallback;
+            const el = frameDoc.querySelector("#b") || frameDoc.querySelector("#c");
+            if (!el) return fallback;
+            const cs = frameWin.getComputedStyle(el);
+
+            let posX = 50;
+            let posY = 50;
+            const posParts = (cs.backgroundPosition || "50% 50%").split(/\s+/);
+            if (posParts[0] && posParts[0].endsWith("%")) {
+                const px = parseFloat(posParts[0]);
+                if (Number.isFinite(px)) posX = Math.round(clampVal(px, 0, 100));
+            }
+            if (posParts[1] && posParts[1].endsWith("%")) {
+                const py = parseFloat(posParts[1]);
+                if (Number.isFinite(py)) posY = Math.round(clampVal(py, 0, 100));
+            }
+
+            let zoom = 100;
+            const sizeStr = (cs.backgroundSize || "").trim();
+            if (sizeStr && sizeStr.endsWith("%")) {
+                const z = parseFloat(sizeStr.split(/\s+/)[0]);
+                if (Number.isFinite(z)) zoom = Math.round(clampVal(z, 50, 250));
+            }
+
+            return { posX, posY, zoom };
+        } catch {
+            return fallback;
+        }
+    }
+
+    function getComputedImgBaseFromPreview() {
+        const fallback = { width: 100, radius: 25, radiusUnit: "px", borderSize: 1, borderType: "solid" };
+        try {
+            const frameDoc = els.previewFrame.contentDocument;
+            const frameWin = els.previewFrame.contentWindow;
+            if (!frameDoc || !frameWin) return fallback;
+            const img = frameDoc.querySelector("#c img") || frameDoc.querySelector("#b img");
+            if (!img) return fallback;
+            const cs = frameWin.getComputedStyle(img);
+
+            let width = 100;
+            const parent = img.parentElement;
+            if (parent && parent.clientWidth > 0) {
+                const iw = parseFloat(cs.width);
+                if (Number.isFinite(iw) && iw > 0) {
+                    width = Math.round(clampVal((iw / parent.clientWidth) * 100, 10, 100));
+                }
+            }
+
+            let radius = 25;
+            let radiusUnit = "px";
+            const rawRad = (cs.borderTopLeftRadius || "25px").trim();
+            if (rawRad.endsWith("%")) {
+                radiusUnit = "%";
+                const rv = parseFloat(rawRad);
+                if (Number.isFinite(rv)) radius = Math.round(clampVal(rv, 0, 100));
+            } else {
+                const rv = parseFloat(rawRad);
+                if (Number.isFinite(rv)) radius = Math.round(clampVal(rv, 0, 100));
+            }
+
+            let borderSize = 1;
+            const rawBS = parseFloat(cs.borderTopWidth);
+            if (Number.isFinite(rawBS)) {
+                borderSize = roundStep(clampVal(rawBS, 0, 12), 0.5);
+            }
+
+            const borderType = cs.borderTopStyle || "solid";
+
+            return { width, radius, radiusUnit, borderSize, borderType };
+        } catch {
+            return fallback;
+        }
+    }
+
+    function refreshComputedBaselines() {
+        const tags = ["h1", "h2", "h3", "p", "i", "b"];
+        tags.forEach((tag) => {
+            const computed = getComputedTagBaseFromPreview(tag);
+            if (computed) {
+                state.computedBases.tags[tag] = computed;
+            }
+        });
+        state.computedBases.bg = getComputedBgBaseFromPreview();
+        state.computedBases.img = getComputedImgBaseFromPreview();
+    }
+
     function getTemplateBaseForTag(tpl, tag) {
         const parsed = parseTemplateRules(tpl.style);
         const sel = `#b ${tag}`;
         const props = parsed.map.get(sel) || [];
         const colorProp = props.find((p) => p.key === "color");
         const sizeProp = props.find((p) => p.key === "font-size");
+        const lsProp = props.find((p) => p.key === "letter-spacing");
+        const lhProp = props.find((p) => p.key === "line-height");
 
         let defaultColor = colorProp ? normalizeHex(colorProp.val) : null;
         if (!defaultColor && (tag === "h2" || tag === "h3")) {
@@ -635,14 +783,37 @@
         }
         if (!defaultColor) defaultColor = "#E2E8F0";
 
-        const defaultSizes = { h1: 34, h2: 23, h3: 17, p: 14, i: 14, b: 14 };
-        const parsedSize = sizeProp ? parseFloat(sizeProp.val) : defaultSizes[tag];
+        const computed = state.computedBases.tags[tag] || {};
+        const fallbackSizes = { h1: 34, h2: 23, h3: 17, p: 14, i: 14, b: 14 };
+
+        const parsedSize = sizeProp ? parseFloat(sizeProp.val) : null;
+        const fontSize = Number.isFinite(parsedSize)
+            ? parsedSize
+            : Number.isFinite(computed.fontSize)
+              ? computed.fontSize
+              : fallbackSizes[tag];
+
+        const parsedLS = lsProp ? parseFloat(lsProp.val) : null;
+        const letterSpacing = Number.isFinite(parsedLS)
+            ? roundStep(clampVal(parsedLS, -2, 12), 0.5)
+            : Number.isFinite(computed.letterSpacing)
+              ? computed.letterSpacing
+              : 0;
+
+        const parsedLH = lhProp ? parseFloat(lhProp.val) : null;
+        const lineHeight = Number.isFinite(parsedLH)
+            ? Math.round(clampVal(parsedLH, 1.0, 2.5) * 10) / 10
+            : Number.isFinite(computed.lineHeight)
+              ? computed.lineHeight
+              : 1.5;
 
         return {
             hasOriginalRule: parsed.map.has(sel),
             hasOriginalColor: Boolean(colorProp),
             color: defaultColor,
-            fontSize: Number.isFinite(parsedSize) ? parsedSize : defaultSizes[tag],
+            fontSize,
+            letterSpacing,
+            lineHeight,
         };
     }
 
@@ -765,6 +936,53 @@
             state.rafPending = false;
             updateLiveOutput();
         });
+    }
+
+    function syncControlsAfterStylesheetLoad() {
+        refreshComputedBaselines();
+        const tpl = getSelectedTemplate();
+
+        ["h1", "h2", "h3", "p", "i", "b"].forEach((tag) => {
+            const cfg = state.elementStyles[tag];
+            if (!cfg) return;
+            const base = getTemplateBaseForTag(tpl, tag);
+            if (!cfg.colorChanged) cfg.color = base.color;
+            if (!cfg.fontSizeChanged) cfg.fontSize = base.fontSize;
+            if (!cfg.letterSpacingChanged) cfg.letterSpacing = base.letterSpacing;
+            if (!cfg.lineHeightChanged) cfg.lineHeight = base.lineHeight;
+        });
+
+        const bgBase = state.computedBases.bg || { posX: 50, posY: 50, zoom: 100 };
+        if (!state.bgPosXChanged) state.bgPosX = bgBase.posX;
+        if (!state.bgPosYChanged) state.bgPosY = bgBase.posY;
+        if (!state.bgZoomChanged) state.bgZoom = bgBase.zoom;
+
+        const imgBase = state.computedBases.img || {
+            width: 100,
+            radius: 25,
+            radiusUnit: "px",
+            borderSize: 1,
+            borderType: "solid",
+        };
+        if (state.imgModule) {
+            if (!state.imgModule.widthChanged) state.imgModule.width = imgBase.width;
+            if (!state.imgModule.radiusChanged) {
+                state.imgModule.radius = imgBase.radius;
+                state.imgModule.radiusUnit = imgBase.radiusUnit;
+            }
+            if (!state.imgModule.borderSizeChanged) state.imgModule.borderSize = imgBase.borderSize;
+            if (!state.imgModule.borderTypeChanged) state.imgModule.borderType = imgBase.borderType;
+        }
+
+        if (GD.textStyles && typeof GD.textStyles.syncStudioControlsToTarget === "function") {
+            GD.textStyles.syncStudioControlsToTarget();
+        }
+        if (GD.bgFx && typeof GD.bgFx.syncBgFxControls === "function") {
+            GD.bgFx.syncBgFxControls();
+        }
+        if (GD.imgModule && typeof GD.imgModule.syncImageModuleControls === "function") {
+            GD.imgModule.syncImageModuleControls();
+        }
     }
 
     function openCustomDropdown({ title, groups, currentValue, onSelect }) {
@@ -933,6 +1151,12 @@
                 }
                 if (!state.elementStyles[tag].fontSizeChanged) {
                     state.elementStyles[tag].fontSize = base.fontSize;
+                }
+                if (!state.elementStyles[tag].letterSpacingChanged) {
+                    state.elementStyles[tag].letterSpacing = base.letterSpacing;
+                }
+                if (!state.elementStyles[tag].lineHeightChanged) {
+                    state.elementStyles[tag].lineHeight = base.lineHeight;
                 }
             }
         });
@@ -1107,6 +1331,8 @@
         hsvaToHex,
         parseTemplateRules,
         computeHeadingComplementColor,
+        refreshComputedBaselines,
+        syncControlsAfterStylesheetLoad,
         getTemplateBaseForTag,
         getSelectedTemplate,
         renderTemplateMarkup,
