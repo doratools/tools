@@ -189,18 +189,9 @@
 
     function syncStudioControlsToTarget() {
         const {
-            state,
-            els,
-            ELEMENT_LABELS,
-            FONT_GROUPS,
-            WEIGHT_OPTIONS,
-            ALIGN_OPTIONS,
-            getSelectedTemplate,
-            getTemplateBaseForTag,
-            computeHeadingComplementColor,
-            paintSwatchChip,
-            updateSliderVisual,
-            validateImageLink,
+            state, els, ELEMENT_LABELS, FONT_GROUPS, WEIGHT_OPTIONS, ALIGN_OPTIONS,
+            getSelectedTemplate, getTemplateBaseForTag, computeHeadingComplementColor,
+            paintSwatchChip, updateSliderVisual, validateImageLink,
         } = GD;
 
         const tpl = getSelectedTemplate();
@@ -218,11 +209,9 @@
         if (!cfg.letterSpacingChanged) cfg.letterSpacing = base.letterSpacing;
         if (!cfg.lineHeightChanged) cfg.lineHeight = base.lineHeight;
 
-        if (state.presentElements.length === 0) {
-            els.targetElLabel.textContent = "None present";
-        } else {
-            els.targetElLabel.textContent = ELEMENT_LABELS[tag] || tag;
-        }
+        els.targetElLabel.textContent = state.presentElements.length === 0
+            ? "None present"
+            : ELEMENT_LABELS[tag] || tag;
 
         paintSwatchChip(els.textColorChip, cfg.color);
         els.textColorHex.textContent = cfg.color;
@@ -313,18 +302,9 @@
 
     function initTextStyles() {
         const {
-            els,
-            state,
-            ELEMENT_LABELS,
-            FONT_GROUPS,
-            WEIGHT_OPTIONS,
-            ALIGN_OPTIONS,
-            getSelectedTemplate,
-            getTemplateBaseForTag,
-            scheduleLiveUpdate,
-            openCustomDropdown,
-            showCustomDialog,
-            stylingStudio,
+            els, state, ELEMENT_LABELS, FONT_GROUPS, WEIGHT_OPTIONS, ALIGN_OPTIONS,
+            getSelectedTemplate, getTemplateBaseForTag, scheduleLiveUpdate,
+            openCustomDropdown, showCustomDialog, stylingStudio,
         } = GD;
 
         els.textStylesToggle.addEventListener("change", () => {
@@ -358,15 +338,13 @@
             }
             openCustomDropdown({
                 title: "Select Text Element",
-                groups: [
-                    {
-                        divider: "Present in Your Story",
-                        items: state.presentElements.map((tag) => ({
-                            label: ELEMENT_LABELS[tag] || tag,
-                            value: tag,
-                        })),
-                    },
-                ],
+                groups: [{
+                    divider: "Present in Your Story",
+                    items: state.presentElements.map((tag) => ({
+                        label: ELEMENT_LABELS[tag] || tag,
+                        value: tag,
+                    })),
+                }],
                 currentValue: state.targetEl,
                 onSelect: (val) => {
                     state.targetEl = val;
@@ -394,10 +372,7 @@
                 title: "Select Font Family",
                 groups: FONT_GROUPS,
                 currentValue: cfg.fontFamily,
-                onSelect: (val) => {
-                    cfg.fontFamily = val;
-                    scheduleLiveUpdate();
-                },
+                onSelect: (val) => { cfg.fontFamily = val; scheduleLiveUpdate(); },
             });
         });
 
@@ -407,10 +382,7 @@
                 title: "Select Font Weight",
                 groups: [{ divider: "Font Weight", items: WEIGHT_OPTIONS }],
                 currentValue: cfg.fontWeight,
-                onSelect: (val) => {
-                    cfg.fontWeight = val;
-                    scheduleLiveUpdate();
-                },
+                onSelect: (val) => { cfg.fontWeight = val; scheduleLiveUpdate(); },
             });
         });
 
@@ -420,10 +392,7 @@
                 title: "Select Text Alignment",
                 groups: [{ divider: "Alignment", items: ALIGN_OPTIONS }],
                 currentValue: cfg.textAlign,
-                onSelect: (val) => {
-                    cfg.textAlign = val;
-                    scheduleLiveUpdate();
-                },
+                onSelect: (val) => { cfg.textAlign = val; scheduleLiveUpdate(); },
             });
         });
 
@@ -455,8 +424,7 @@
         });
 
         els.glowToggle.addEventListener("change", () => {
-            const cfg = getTagState(state.targetEl);
-            cfg.glowEnabled = els.glowToggle.checked;
+            getTagState(state.targetEl).glowEnabled = els.glowToggle.checked;
             scheduleLiveUpdate();
         });
 
@@ -465,22 +433,17 @@
             stylingStudio.openColorPicker({
                 title: `Glow Color (${state.targetEl})`,
                 initialHex: cfg.glowColor,
-                onApply: (hex) => {
-                    cfg.glowColor = hex;
-                    scheduleLiveUpdate();
-                },
+                onApply: (hex) => { cfg.glowColor = hex; scheduleLiveUpdate(); },
             });
         });
 
         els.glowIntensitySlider.addEventListener("input", () => {
-            const cfg = getTagState(state.targetEl);
-            cfg.glowIntensity = Number(els.glowIntensitySlider.value);
+            getTagState(state.targetEl).glowIntensity = Number(els.glowIntensitySlider.value);
             scheduleLiveUpdate();
         });
 
         els.shadowToggle.addEventListener("change", () => {
-            const cfg = getTagState(state.targetEl);
-            cfg.shadowEnabled = els.shadowToggle.checked;
+            getTagState(state.targetEl).shadowEnabled = els.shadowToggle.checked;
             scheduleLiveUpdate();
         });
 
@@ -489,22 +452,17 @@
             stylingStudio.openColorPicker({
                 title: `Shadow Color (${state.targetEl})`,
                 initialHex: cfg.shadowColor,
-                onApply: (hex) => {
-                    cfg.shadowColor = hex;
-                    scheduleLiveUpdate();
-                },
+                onApply: (hex) => { cfg.shadowColor = hex; scheduleLiveUpdate(); },
             });
         });
 
         els.shadowIntensitySlider.addEventListener("input", () => {
-            const cfg = getTagState(state.targetEl);
-            cfg.shadowIntensity = Number(els.shadowIntensitySlider.value);
+            getTagState(state.targetEl).shadowIntensity = Number(els.shadowIntensitySlider.value);
             scheduleLiveUpdate();
         });
 
         els.gradientToggle.addEventListener("change", () => {
-            const cfg = getTagState(state.targetEl);
-            cfg.gradientEnabled = els.gradientToggle.checked;
+            getTagState(state.targetEl).gradientEnabled = els.gradientToggle.checked;
             scheduleLiveUpdate();
         });
 
@@ -513,10 +471,7 @@
             stylingStudio.openColorPicker({
                 title: `Gradient Start (${state.targetEl})`,
                 initialHex: cfg.gradColor1,
-                onApply: (hex) => {
-                    cfg.gradColor1 = hex;
-                    scheduleLiveUpdate();
-                },
+                onApply: (hex) => { cfg.gradColor1 = hex; scheduleLiveUpdate(); },
             });
         });
 
@@ -525,22 +480,17 @@
             stylingStudio.openColorPicker({
                 title: `Gradient End (${state.targetEl})`,
                 initialHex: cfg.gradColor2,
-                onApply: (hex) => {
-                    cfg.gradColor2 = hex;
-                    scheduleLiveUpdate();
-                },
+                onApply: (hex) => { cfg.gradColor2 = hex; scheduleLiveUpdate(); },
             });
         });
 
         els.imageClipToggle.addEventListener("change", () => {
-            const cfg = getTagState(state.targetEl);
-            cfg.imageClipEnabled = els.imageClipToggle.checked;
+            getTagState(state.targetEl).imageClipEnabled = els.imageClipToggle.checked;
             scheduleLiveUpdate();
         });
 
         els.imageClipUrlInput.addEventListener("input", () => {
-            const cfg = getTagState(state.targetEl);
-            cfg.imageClipUrl = els.imageClipUrlInput.value;
+            getTagState(state.targetEl).imageClipUrl = els.imageClipUrlInput.value;
             scheduleLiveUpdate();
         });
     }
