@@ -31,16 +31,34 @@
         { label: "none", value: "none" },
     ];
 
+    function getImgBase() {
+        return (
+            (GD.state.computedBases && GD.state.computedBases.img) || {
+                width: 100,
+                radius: 25,
+                radiusUnit: "px",
+                borderSize: 1,
+                borderType: "solid",
+            }
+        );
+    }
+
     function resetImageModuleToDefault() {
         const { state } = GD;
+        const base = getImgBase();
         state.imgModule = {
             enabled: false,
-            width: 100,
+            width: base.width,
+            widthChanged: false,
             aspectRatio: "",
-            radius: 25,
-            radiusUnit: "px",
-            borderSize: 1,
-            borderType: "solid",
+            aspectRatioChanged: false,
+            radius: base.radius,
+            radiusUnit: base.radiusUnit,
+            radiusChanged: false,
+            borderSize: base.borderSize,
+            borderSizeChanged: false,
+            borderType: base.borderType,
+            borderTypeChanged: false,
             borderColor: "#00000000",
             borderColorChanged: false,
         };
@@ -51,10 +69,11 @@
         const { state, normalizeHex } = GD;
         const cfg = state.imgModule;
         if (!cfg || !cfg.enabled) return [];
+        const base = getImgBase();
 
         const vars = [];
 
-        if (Number(cfg.width) !== 100) {
+        if (cfg.widthChanged && Number(cfg.width) !== Number(base.width)) {
             vars.push(`--iw:${Number(cfg.width)}%;`);
         }
 
@@ -63,15 +82,15 @@
         }
 
         const unit = cfg.radiusUnit === "%" ? "%" : "px";
-        if (Number(cfg.radius) !== 25 || unit !== "px") {
+        if (cfg.radiusChanged && (Number(cfg.radius) !== Number(base.radius) || unit !== base.radiusUnit)) {
             vars.push(`--ibr:${Number(cfg.radius)}${unit};`);
         }
 
-        if (Number(cfg.borderSize) !== 1) {
+        if (cfg.borderSizeChanged && Number(cfg.borderSize) !== Number(base.borderSize)) {
             vars.push(`--ibs:${Number(cfg.borderSize)}px;`);
         }
 
-        if (cfg.borderType && cfg.borderType !== "solid") {
+        if (cfg.borderTypeChanged && cfg.borderType && cfg.borderType !== base.borderType) {
             vars.push(`--ibt:${cfg.borderType};`);
         }
 
@@ -92,14 +111,23 @@
     function syncImageModuleControls() {
         const { els, state, updateSliderVisual, paintSwatchChip } = GD;
         const cfg = state.imgModule;
+        const base = getImgBase();
+
+        if (!cfg.widthChanged) cfg.width = base.width;
+        if (!cfg.radiusChanged) {
+            cfg.radius = base.radius;
+            cfg.radiusUnit = base.radiusUnit;
+        }
+        if (!cfg.borderSizeChanged) cfg.borderSize = base.borderSize;
+        if (!cfg.borderTypeChanged) cfg.borderType = base.borderType;
 
         els.imageModuleToggle.checked = cfg.enabled;
         els.imageModuleToggleText.textContent = cfg.enabled ? "On" : "Off";
         els.imageModuleBody.classList.toggle("open", cfg.enabled);
 
         els.imgWidthSlider.value = cfg.width;
-        if (Number(cfg.width) === 100) {
-            els.imgWidthVal.textContent = "Default (100%)";
+        if (!cfg.widthChanged || Number(cfg.width) === Number(base.width)) {
+            els.imgWidthVal.textContent = `Default (${base.width}%)`;
             els.imgWidthVal.classList.add("is-off");
         } else {
             els.imgWidthVal.textContent = `${cfg.width}%`;
@@ -113,8 +141,8 @@
         const unit = cfg.radiusUnit === "%" ? "%" : "px";
         els.imgRadiusUnitBtn.textContent = `${unit} ▼`;
         els.imgRadiusSlider.value = cfg.radius;
-        if (Number(cfg.radius) === 25 && unit === "px") {
-            els.imgRadiusVal.textContent = "Default (25px)";
+        if (!cfg.radiusChanged || (Number(cfg.radius) === Number(base.radius) && unit === base.radiusUnit)) {
+            els.imgRadiusVal.textContent = `Default (${base.radius}${base.radiusUnit})`;
             els.imgRadiusVal.classList.add("is-off");
         } else {
             els.imgRadiusVal.textContent = `${cfg.radius}${unit}`;
@@ -123,8 +151,8 @@
         updateSliderVisual(els.imgRadiusSlider);
 
         els.imgBorderSizeSlider.value = cfg.borderSize;
-        if (Number(cfg.borderSize) === 1) {
-            els.imgBorderSizeVal.textContent = "Default (1px)";
+        if (!cfg.borderSizeChanged || Number(cfg.borderSize) === Number(base.borderSize)) {
+            els.imgBorderSizeVal.textContent = `Default (${base.borderSize}px)`;
             els.imgBorderSizeVal.classList.add("is-off");
         } else {
             els.imgBorderSizeVal.textContent = `${cfg.borderSize}px`;
@@ -133,7 +161,7 @@
         updateSliderVisual(els.imgBorderSizeSlider);
 
         const btHit = BORDER_TYPE_OPTIONS.find((opt) => opt.value === cfg.borderType);
-        els.imgBorderTypeLabel.textContent = btHit ? btHit.label : "Default (solid)";
+        els.imgBorderTypeLabel.textContent = btHit ? btHit.label : `Default (${base.borderType})`;
 
         paintSwatchChip(els.imgBorderColorChip, cfg.borderColor);
         els.imgBorderColorHex.textContent = cfg.borderColor;
@@ -163,7 +191,10 @@
         });
 
         els.imgWidthSlider.addEventListener("input", () => {
-            state.imgModule.width = Number(els.imgWidthSlider.value);
+            const base = getImgBase();
+            const nextVal = Number(els.imgWidthSlider.value);
+            state.imgModule.width = nextVal;
+            state.imgModule.widthChanged = nextVal !== Number(base.width);
             scheduleLiveUpdate();
         });
 
@@ -174,6 +205,7 @@
                 currentValue: state.imgModule.aspectRatio,
                 onSelect: (val) => {
                     state.imgModule.aspectRatio = val;
+                    state.imgModule.aspectRatioChanged = Boolean(val);
                     scheduleLiveUpdate();
                 },
             });
@@ -185,19 +217,29 @@
                 groups: [{ divider: "Border Radius Unit (--ibr)", items: RADIUS_UNIT_OPTIONS }],
                 currentValue: state.imgModule.radiusUnit,
                 onSelect: (val) => {
+                    const base = getImgBase();
                     state.imgModule.radiusUnit = val;
+                    state.imgModule.radiusChanged =
+                        Number(state.imgModule.radius) !== Number(base.radius) || val !== base.radiusUnit;
                     scheduleLiveUpdate();
                 },
             });
         });
 
         els.imgRadiusSlider.addEventListener("input", () => {
-            state.imgModule.radius = Number(els.imgRadiusSlider.value);
+            const base = getImgBase();
+            const nextVal = Number(els.imgRadiusSlider.value);
+            state.imgModule.radius = nextVal;
+            state.imgModule.radiusChanged =
+                nextVal !== Number(base.radius) || state.imgModule.radiusUnit !== base.radiusUnit;
             scheduleLiveUpdate();
         });
 
         els.imgBorderSizeSlider.addEventListener("input", () => {
-            state.imgModule.borderSize = Number(els.imgBorderSizeSlider.value);
+            const base = getImgBase();
+            const nextVal = Number(els.imgBorderSizeSlider.value);
+            state.imgModule.borderSize = nextVal;
+            state.imgModule.borderSizeChanged = nextVal !== Number(base.borderSize);
             scheduleLiveUpdate();
         });
 
@@ -207,7 +249,9 @@
                 groups: [{ divider: "Border Style (--ibt)", items: BORDER_TYPE_OPTIONS }],
                 currentValue: state.imgModule.borderType,
                 onSelect: (val) => {
+                    const base = getImgBase();
                     state.imgModule.borderType = val;
+                    state.imgModule.borderTypeChanged = val !== base.borderType;
                     scheduleLiveUpdate();
                 },
             });
