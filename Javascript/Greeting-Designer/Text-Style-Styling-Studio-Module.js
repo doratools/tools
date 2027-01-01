@@ -73,12 +73,7 @@
                 if (idx !== -1) existingProps.splice(idx, 1);
             };
 
-            if (
-                (tag === "h2" || tag === "h3") &&
-                !base.hasOriginalColor &&
-                !base.hasExternalColor &&
-                !cfg.colorChanged
-            ) {
+            if ((tag === "h2" || tag === "h3") && !base.hasOriginalColor && !cfg.colorChanged) {
                 cfg.color = autoHeadingColor;
                 setOrReplaceProp("color", autoHeadingColor);
             } else if (cfg.colorChanged) {
@@ -211,7 +206,6 @@
             state.textStylesEnabled &&
             (tag === "h2" || tag === "h3") &&
             !base.hasOriginalColor &&
-            !base.hasExternalColor &&
             !cfg.colorChanged
         ) {
             cfg.color = computeHeadingComplementColor(tpl);
