@@ -645,6 +645,7 @@
 
         Object.keys(tagCandidates).forEach((tag) => {
             const sels = tagCandidates[tag];
+            const rawColor = findPropInParsed(extParsed, sels, "color");
             const rawSize =
                 findPropInParsed(extParsed, sels, "font-size") ||
                 findPropInParsed(intParsed, [`#b ${tag}`], "font-size");
@@ -670,7 +671,13 @@
                 ? Math.round(clampVal(parsedLH, 1.0, 2.5) * 10) / 10
                 : 1.5;
 
-            tags[tag] = { fontSize, letterSpacing, lineHeight };
+            tags[tag] = {
+                hasColor: Boolean(rawColor && rawColor.trim()),
+                color: rawColor ? normalizeHex(rawColor) : null,
+                fontSize,
+                letterSpacing,
+                lineHeight,
+            };
         });
 
         const bgSels = ["#b", "#c #b", "#c"];
@@ -843,18 +850,26 @@
         const colorProp = props.find((p) => p.key === "color");
         const sizeProp = props.find((p) => p.key === "font-size");
 
-        let defaultColor = colorProp ? normalizeHex(colorProp.val) : null;
-        if (!defaultColor && (tag === "h2" || tag === "h3")) {
-            defaultColor = computeHeadingComplementColor(tpl);
-        }
-        if (!defaultColor) defaultColor = "#E2E8F0";
-
         const extBase =
             state.externalCssBaselines &&
             state.externalCssBaselines.url === tpl.css &&
             state.externalCssBaselines.tags
                 ? state.externalCssBaselines.tags[tag]
                 : null;
+
+        const hasOriginalColor = Boolean(colorProp);
+        const hasExternalColor = Boolean(extBase && extBase.hasColor);
+
+        let defaultColor = colorProp
+            ? normalizeHex(colorProp.val)
+            : hasExternalColor && extBase.color
+              ? extBase.color
+              : null;
+
+        if (!defaultColor && (tag === "h2" || tag === "h3")) {
+            defaultColor = computeHeadingComplementColor(tpl);
+        }
+        if (!defaultColor) defaultColor = "#E2E8F0";
 
         const fallbackSizes = { h1: 34, h2: 23, h3: 17, p: 14, i: 14, b: 14 };
         const parsedSize = sizeProp ? parseFloat(sizeProp.val) : NaN;
@@ -869,7 +884,8 @@
 
         return {
             hasOriginalRule: parsed.map.has(sel),
-            hasOriginalColor: Boolean(colorProp),
+            hasOriginalColor,
+            hasExternalColor,
             color: defaultColor,
             fontSize,
             letterSpacing,
