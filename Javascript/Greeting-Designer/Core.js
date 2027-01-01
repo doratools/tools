@@ -33,6 +33,7 @@
     ].join("\n");
 
     const CATEGORIES = [
+        { id: "Random", icon: "🔀", primary: true },
         { id: "All", icon: "✦", primary: true },
         { id: "Static", icon: "◆", primary: true },
         { id: "Animated", icon: "⚡", primary: true },
@@ -181,6 +182,7 @@
     const state = {
         selectedId: "stat-1",
         activeCategory: "All",
+        randomOrderIds: [],
         searchQuery: "",
         onlyFavourites: false,
         favourites: loadFavourites(),
@@ -458,6 +460,27 @@
         try {
             localStorage.setItem(FAV_STORAGE_KEY, JSON.stringify([...state.favourites]));
         } catch {}
+    }
+
+    function shuffleArray(items) {
+        const arr = items.slice();
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            const tmp = arr[i];
+            arr[i] = arr[j];
+            arr[j] = tmp;
+        }
+        return arr;
+    }
+
+    function generateRandomOrderIds() {
+        const prev = state.randomOrderIds;
+        const ids = GD.TEMPLATES.map((t) => t.id);
+        let shuffled = shuffleArray(ids);
+        if (ids.length > 1 && prev.length === ids.length && shuffled.every((id, idx) => id === prev[idx])) {
+            shuffled = shuffleArray(ids);
+        }
+        state.randomOrderIds = shuffled;
     }
 
     function normalizeHex(hex) {
@@ -1078,9 +1101,13 @@
 
     function getFilteredTemplates() {
         const q = state.searchQuery.trim().toLowerCase();
-        return GD.TEMPLATES.filter((tpl) => {
+        const filtered = GD.TEMPLATES.filter((tpl) => {
             if (state.onlyFavourites && !state.favourites.has(tpl.id)) return false;
-            if (state.activeCategory !== "All" && !tpl.categories.includes(state.activeCategory)) {
+            if (
+                state.activeCategory !== "All" &&
+                state.activeCategory !== "Random" &&
+                !tpl.categories.includes(state.activeCategory)
+            ) {
                 return false;
             }
             if (q) {
@@ -1089,6 +1116,17 @@
             }
             return true;
         });
+
+        if (state.activeCategory === "Random") {
+            const rankMap = new Map(state.randomOrderIds.map((id, idx) => [id, idx]));
+            return filtered.slice().sort((a, b) => {
+                const ra = rankMap.has(a.id) ? rankMap.get(a.id) : Number.MAX_SAFE_INTEGER;
+                const rb = rankMap.has(b.id) ? rankMap.get(b.id) : Number.MAX_SAFE_INTEGER;
+                return ra - rb;
+            });
+        }
+
+        return filtered;
     }
 
     function renderCategories() {
@@ -1232,7 +1270,11 @@
         els.categoryList.addEventListener("click", (e) => {
             const btn = e.target.closest(".cat-pill");
             if (!btn || !btn.dataset.cat) return;
-            state.activeCategory = btn.dataset.cat;
+            const catId = btn.dataset.cat;
+            state.activeCategory = catId;
+            if (catId === "Random") {
+                generateRandomOrderIds();
+            }
             renderCategories();
             renderTemplates();
         });
