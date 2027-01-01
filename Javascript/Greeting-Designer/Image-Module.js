@@ -32,15 +32,12 @@
     ];
 
     function getImgBase() {
-        return (
-            (GD.state.computedBases && GD.state.computedBases.img) || {
-                width: 100,
-                radius: 25,
-                radiusUnit: "px",
-                borderSize: 1,
-                borderType: "solid",
-            }
-        );
+        const { state, getSelectedTemplate } = GD;
+        const tpl = getSelectedTemplate();
+        if (state.externalCssBaselines && state.externalCssBaselines.url === tpl.css && state.externalCssBaselines.img) {
+            return state.externalCssBaselines.img;
+        }
+        return { width: 100, radius: 25, radiusUnit: "px", borderSize: 1, borderType: "solid" };
     }
 
     function resetImageModuleToDefault() {
@@ -183,10 +180,7 @@
                 message: "Reset all Image module customizations back to default?",
                 cancelText: "Cancel",
                 confirmText: "Reset Image",
-                onConfirm: () => {
-                    resetImageModuleToDefault();
-                    scheduleLiveUpdate();
-                },
+                onConfirm: () => { resetImageModuleToDefault(); scheduleLiveUpdate(); },
             });
         });
 
