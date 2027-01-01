@@ -5,67 +5,21 @@
 
     const CHAR_LIMIT = 5750;
     const FAV_STORAGE_KEY = "greeting_designer_favourites_v1";
+    const CSS_CACHE_PREFIX = "greeting_designer_css_cache_v1:";
+    const CSS_CACHE_TTL_MS = 1000 * 60 * 60 * 24 * 7;
 
     const IMAGE_EXTENSIONS = new Set([
-        "png",
-        "jpg",
-        "jpeg",
-        "jpe",
-        "jfif",
-        "gif",
-        "webp",
-        "avif",
-        "bmp",
-        "dib",
-        "svg",
-        "svgz",
-        "ico",
-        "cur",
-        "tif",
-        "tiff",
-        "heic",
-        "heif",
-        "apng",
+        "png", "jpg", "jpeg", "jpe", "jfif", "gif", "webp", "avif",
+        "bmp", "dib", "svg", "svgz", "ico", "cur", "tif", "tiff",
+        "heic", "heif", "apng",
     ]);
 
     const BLOCKED_MEDIA_EXTENSIONS = new Set([
-        "mp4",
-        "m4v",
-        "webm",
-        "mov",
-        "avi",
-        "mkv",
-        "flv",
-        "wmv",
-        "3gp",
-        "ogv",
-        "mp3",
-        "wav",
-        "ogg",
-        "aac",
-        "m4a",
-        "flac",
-        "wma",
-        "pdf",
-        "doc",
-        "docx",
-        "xls",
-        "xlsx",
-        "ppt",
-        "pptx",
-        "zip",
-        "rar",
-        "7z",
-        "tar",
-        "gz",
-        "html",
-        "htm",
-        "php",
-        "js",
-        "css",
-        "json",
-        "xml",
-        "txt",
+        "mp4", "m4v", "webm", "mov", "avi", "mkv", "flv", "wmv", "3gp", "ogv",
+        "mp3", "wav", "ogg", "aac", "m4a", "flac", "wma",
+        "pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx",
+        "zip", "rar", "7z", "tar", "gz",
+        "html", "htm", "php", "js", "css", "json", "xml", "txt",
     ]);
 
     const DEFAULT_STORY = [
@@ -102,10 +56,7 @@
     ];
 
     const FONT_GROUPS = [
-        {
-            divider: "Template Default",
-            items: [{ label: "Default (Template)", value: "" }],
-        },
+        { divider: "Template Default", items: [{ label: "Default (Template)", value: "" }] },
         {
             divider: "Editorial & Luxury Serif",
             items: [
@@ -215,6 +166,9 @@
         b: "b — Bold Text (**)",
     };
 
+    const externalCssCache = new Map();
+    const externalCssPending = new Map();
+
     function loadFavourites() {
         try {
             const saved = JSON.parse(localStorage.getItem(FAV_STORAGE_KEY) || "[]");
@@ -267,7 +221,9 @@
             borderColor: "#00000000",
             borderColorChanged: false,
         },
-        computedBases: {
+        externalCssBaselines: {
+            url: "",
+            parsed: null,
             tags: {},
             bg: { posX: 50, posY: 50, zoom: 100 },
             img: { width: 100, radius: 25, radiusUnit: "px", borderSize: 1, borderType: "solid" },
@@ -446,11 +402,7 @@
         try {
             parsed = new URL(trimmed);
         } catch {
-            return {
-                valid: false,
-                reason: "invalid_url",
-                message: "Invalid link. Enter a valid http(s):// image or GIF URL.",
-            };
+            return { valid: false, reason: "invalid_url", message: "Invalid link. Enter a valid http(s):// image or GIF URL." };
         }
 
         if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
@@ -554,46 +506,33 @@
         const c = v * s;
         const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
         const m = v - c;
-        let r1 = 0,
-            g1 = 0,
-            b1 = 0;
-        if (h >= 0 && h < 60) {
-            r1 = c;
-            g1 = x;
-        } else if (h >= 60 && h < 120) {
-            r1 = x;
-            g1 = c;
-        } else if (h >= 120 && h < 180) {
-            g1 = c;
-            b1 = x;
-        } else if (h >= 180 && h < 240) {
-            g1 = x;
-            b1 = c;
-        } else if (h >= 240 && h < 300) {
-            r1 = x;
-            b1 = c;
-        } else {
-            r1 = c;
-            b1 = x;
-        }
-        const toByte = (n) =>
-            Math.round((n + m) * 255)
-                .toString(16)
-                .padStart(2, "0")
-                .toUpperCase();
+        let r1 = 0, g1 = 0, b1 = 0;
+        if (h >= 0 && h < 60) { r1 = c; g1 = x; }
+        else if (h >= 60 && h < 120) { r1 = x; g1 = c; }
+        else if (h >= 120 && h < 180) { g1 = c; b1 = x; }
+        else if (h >= 180 && h < 240) { g1 = x; b1 = c; }
+        else if (h >= 240 && h < 300) { r1 = x; b1 = c; }
+        else { r1 = c; b1 = x; }
+        const toByte = (n) => Math.round((n + m) * 255).toString(16).padStart(2, "0").toUpperCase();
         const rgbHex = `#${toByte(r1)}${toByte(g1)}${toByte(b1)}`;
         const alphaByte = Math.round(Math.max(0, Math.min(1, a)) * 255);
         if (alphaByte >= 255) return rgbHex;
         return rgbHex + alphaByte.toString(16).padStart(2, "0").toUpperCase();
     }
 
+    function stripCssComments(cssText) {
+        return (cssText || "").replace(/\/\*[\s\S]*?\*\//g, "");
+    }
+
     function parseTemplateRules(cssText) {
+        const clean = stripCssComments(cssText);
         const order = [];
         const map = new Map();
-        const regex = /([^{}]+)\{([^{}]*)\}/g;
+        const regex = /([^{}@]+)\{([^{}]*)\}/g;
         let match;
-        while ((match = regex.exec(cssText)) !== null) {
+        while ((match = regex.exec(clean)) !== null) {
             const selector = match[1].trim().replace(/\s+/g, " ");
+            if (!selector) continue;
             const body = match[2].trim();
             const props = [];
             body.split(";").forEach((decl) => {
@@ -611,6 +550,264 @@
             map.set(selector, props);
         }
         return { order, map };
+    }
+
+    function readLocalStorageCssCache(url) {
+        try {
+            const raw = localStorage.getItem(CSS_CACHE_PREFIX + url);
+            if (!raw) return null;
+            const entry = JSON.parse(raw);
+            if (!entry || typeof entry.css !== "string") return null;
+            if (entry.ts && Date.now() - entry.ts > CSS_CACHE_TTL_MS) return null;
+            return entry.css;
+        } catch {
+            return null;
+        }
+    }
+
+    function writeLocalStorageCssCache(url, cssText) {
+        try {
+            localStorage.setItem(CSS_CACHE_PREFIX + url, JSON.stringify({ ts: Date.now(), css: cssText }));
+        } catch {}
+    }
+
+    function fetchExternalCssFromCache(url) {
+        if (!url) return Promise.resolve("");
+        if (externalCssCache.has(url)) {
+            return Promise.resolve(externalCssCache.get(url));
+        }
+        if (externalCssPending.has(url)) {
+            return externalCssPending.get(url);
+        }
+
+        const cachedLocal = readLocalStorageCssCache(url);
+
+        const req = fetch(url, { cache: "force-cache" })
+            .then((res) => {
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                return res.text();
+            })
+            .then((cssText) => {
+                externalCssCache.set(url, cssText);
+                writeLocalStorageCssCache(url, cssText);
+                externalCssPending.delete(url);
+                return cssText;
+            })
+            .catch(() => {
+                externalCssPending.delete(url);
+                if (cachedLocal !== null) {
+                    externalCssCache.set(url, cachedLocal);
+                    return cachedLocal;
+                }
+                return "";
+            });
+
+        externalCssPending.set(url, req);
+        if (cachedLocal !== null) {
+            externalCssCache.set(url, cachedLocal);
+            return Promise.resolve(cachedLocal);
+        }
+        return req;
+    }
+
+    function clampVal(val, min, max) {
+        return Math.max(min, Math.min(max, val));
+    }
+
+    function roundStep(val, step) {
+        const s = step || 1;
+        return Math.round(val / s) * s;
+    }
+
+    function findPropInParsed(parsed, candidates, key) {
+        if (!parsed || !parsed.map) return null;
+        for (const sel of candidates) {
+            const props = parsed.map.get(sel);
+            if (!props) continue;
+            const found = props.find((p) => p.key === key);
+            if (found) return found.val;
+        }
+        return null;
+    }
+
+    function extractBaselinesFromCss(extParsed, tpl) {
+        const intParsed = parseTemplateRules(tpl.style);
+        const tags = {};
+        const tagCandidates = {
+            h1: ["#b h1", "#c #b h1", "h1"],
+            h2: ["#b h2", "#c #b h2", "h2"],
+            h3: ["#b h3", "#c #b h3", "h3"],
+            p: ["#b p", "#c #b p", "p"],
+            i: ["#b i", "#c #b i", "i"],
+            b: ["#b b", "#c #b b", "b"],
+        };
+        const fallbackSizes = { h1: 34, h2: 23, h3: 17, p: 14, i: 14, b: 14 };
+
+        Object.keys(tagCandidates).forEach((tag) => {
+            const sels = tagCandidates[tag];
+            const rawSize =
+                findPropInParsed(extParsed, sels, "font-size") ||
+                findPropInParsed(intParsed, [`#b ${tag}`], "font-size");
+            const rawLS =
+                findPropInParsed(extParsed, sels, "letter-spacing") ||
+                findPropInParsed(intParsed, [`#b ${tag}`], "letter-spacing");
+            const rawLH =
+                findPropInParsed(extParsed, sels, "line-height") ||
+                findPropInParsed(intParsed, [`#b ${tag}`], "line-height");
+
+            const parsedSize = rawSize != null ? parseFloat(rawSize) : NaN;
+            const fontSize = Number.isFinite(parsedSize)
+                ? roundStep(clampVal(parsedSize, 10, 64), 1)
+                : fallbackSizes[tag];
+
+            const parsedLS = rawLS != null && rawLS !== "normal" ? parseFloat(rawLS) : NaN;
+            const letterSpacing = Number.isFinite(parsedLS)
+                ? roundStep(clampVal(parsedLS, -2, 12), 0.5)
+                : 0;
+
+            const parsedLH = rawLH != null && rawLH !== "normal" ? parseFloat(rawLH) : NaN;
+            const lineHeight = Number.isFinite(parsedLH)
+                ? Math.round(clampVal(parsedLH, 1.0, 2.5) * 10) / 10
+                : 1.5;
+
+            tags[tag] = { fontSize, letterSpacing, lineHeight };
+        });
+
+        const bgSels = ["#b", "#c #b", "#c"];
+        let posX = 50;
+        let posY = 50;
+        const rawPos = findPropInParsed(extParsed, bgSels, "background-position");
+        if (rawPos) {
+            const parts = rawPos.split(/[\s,]+/);
+            if (parts[0] && parts[0].endsWith("%")) {
+                const px = parseFloat(parts[0]);
+                if (Number.isFinite(px)) posX = Math.round(clampVal(px, 0, 100));
+            }
+            if (parts[1] && parts[1].endsWith("%")) {
+                const py = parseFloat(parts[1]);
+                if (Number.isFinite(py)) posY = Math.round(clampVal(py, 0, 100));
+            }
+        }
+        const rawPosX = findPropInParsed(extParsed, bgSels, "background-position-x");
+        if (rawPosX && rawPosX.endsWith("%")) {
+            const px = parseFloat(rawPosX);
+            if (Number.isFinite(px)) posX = Math.round(clampVal(px, 0, 100));
+        }
+        const rawPosY = findPropInParsed(extParsed, bgSels, "background-position-y");
+        if (rawPosY && rawPosY.endsWith("%")) {
+            const py = parseFloat(rawPosY);
+            if (Number.isFinite(py)) posY = Math.round(clampVal(py, 0, 100));
+        }
+
+        let zoom = 100;
+        const rawSize = findPropInParsed(extParsed, bgSels, "background-size");
+        if (rawSize && rawSize.endsWith("%")) {
+            const z = parseFloat(rawSize.split(/\s+/)[0]);
+            if (Number.isFinite(z)) zoom = Math.round(clampVal(z, 50, 250));
+        }
+
+        const imgSels = ["#c img", "#b img", "img"];
+        let width = 100;
+        const rawW = findPropInParsed(extParsed, imgSels, "width");
+        if (rawW && rawW.endsWith("%")) {
+            const w = parseFloat(rawW);
+            if (Number.isFinite(w)) width = Math.round(clampVal(w, 10, 100));
+        }
+
+        let radius = 25;
+        let radiusUnit = "px";
+        const rawR = findPropInParsed(extParsed, imgSels, "border-radius");
+        if (rawR) {
+            const firstToken = rawR.trim().split(/\s+/)[0];
+            if (firstToken.endsWith("%")) {
+                radiusUnit = "%";
+                const r = parseFloat(firstToken);
+                if (Number.isFinite(r)) radius = Math.round(clampVal(r, 0, 100));
+            } else {
+                radiusUnit = "px";
+                const r = parseFloat(firstToken);
+                if (Number.isFinite(r)) radius = Math.round(clampVal(r, 0, 100));
+            }
+        }
+
+        let borderSize = 1;
+        let borderType = "solid";
+        const rawBorder = findPropInParsed(extParsed, imgSels, "border");
+        if (rawBorder) {
+            const bwMatch = rawBorder.match(/([\d.]+)\s*px/i);
+            if (bwMatch) {
+                const bw = parseFloat(bwMatch[1]);
+                if (Number.isFinite(bw)) borderSize = roundStep(clampVal(bw, 0, 12), 0.5);
+            }
+            const btMatch = rawBorder.match(/\b(solid|dashed|dotted|double|groove|ridge|inset|outset|none)\b/i);
+            if (btMatch) borderType = btMatch[1].toLowerCase();
+        }
+        const rawBW = findPropInParsed(extParsed, imgSels, "border-width");
+        if (rawBW) {
+            const bw = parseFloat(rawBW);
+            if (Number.isFinite(bw)) borderSize = roundStep(clampVal(bw, 0, 12), 0.5);
+        }
+        const rawBS = findPropInParsed(extParsed, imgSels, "border-style");
+        if (rawBS) {
+            borderType = rawBS.trim().toLowerCase();
+        }
+
+        return {
+            tags,
+            bg: { posX, posY, zoom },
+            img: { width, radius, radiusUnit, borderSize, borderType },
+        };
+    }
+
+    function syncExternalCssBaselines(tpl) {
+        if (!tpl || !tpl.css) return;
+        const targetUrl = tpl.css;
+        fetchExternalCssFromCache(targetUrl).then((cssText) => {
+            if (getSelectedTemplate().css !== targetUrl) return;
+            const parsed = parseTemplateRules(cssText);
+            const extracted = extractBaselinesFromCss(parsed, tpl);
+            state.externalCssBaselines = {
+                url: targetUrl,
+                parsed,
+                ...extracted,
+            };
+
+            ["h1", "h2", "h3", "p", "i", "b"].forEach((tag) => {
+                const cfg = state.elementStyles[tag];
+                if (!cfg) return;
+                const base = getTemplateBaseForTag(tpl, tag);
+                if (!cfg.colorChanged) cfg.color = base.color;
+                if (!cfg.fontSizeChanged) cfg.fontSize = base.fontSize;
+                if (!cfg.letterSpacingChanged) cfg.letterSpacing = base.letterSpacing;
+                if (!cfg.lineHeightChanged) cfg.lineHeight = base.lineHeight;
+            });
+
+            const bgBase = extracted.bg;
+            if (!state.bgPosXChanged) state.bgPosX = bgBase.posX;
+            if (!state.bgPosYChanged) state.bgPosY = bgBase.posY;
+            if (!state.bgZoomChanged) state.bgZoom = bgBase.zoom;
+
+            const imgBase = extracted.img;
+            if (state.imgModule) {
+                if (!state.imgModule.widthChanged) state.imgModule.width = imgBase.width;
+                if (!state.imgModule.radiusChanged) {
+                    state.imgModule.radius = imgBase.radius;
+                    state.imgModule.radiusUnit = imgBase.radiusUnit;
+                }
+                if (!state.imgModule.borderSizeChanged) state.imgModule.borderSize = imgBase.borderSize;
+                if (!state.imgModule.borderTypeChanged) state.imgModule.borderType = imgBase.borderType;
+            }
+
+            if (GD.textStyles && typeof GD.textStyles.syncStudioControlsToTarget === "function") {
+                GD.textStyles.syncStudioControlsToTarget();
+            }
+            if (GD.bgFx && typeof GD.bgFx.syncBgFxControls === "function") {
+                GD.bgFx.syncBgFxControls();
+            }
+            if (GD.imgModule && typeof GD.imgModule.syncImageModuleControls === "function") {
+                GD.imgModule.syncImageModuleControls();
+            }
+        });
     }
 
     function computeHeadingComplementColor(tpl) {
@@ -639,143 +836,12 @@
         return "#7DD3FC";
     }
 
-    function clampVal(val, min, max) {
-        return Math.max(min, Math.min(max, val));
-    }
-
-    function roundStep(val, step) {
-        const s = step || 1;
-        return Math.round(val / s) * s;
-    }
-
-    function getComputedTagBaseFromPreview(tag) {
-        try {
-            const frameDoc = els.previewFrame.contentDocument;
-            const frameWin = els.previewFrame.contentWindow;
-            if (!frameDoc || !frameWin) return null;
-            const el = frameDoc.querySelector(`#b ${tag}`);
-            if (!el) return null;
-            const cs = frameWin.getComputedStyle(el);
-
-            const fontSize = parseFloat(cs.fontSize);
-            const rawLS = cs.letterSpacing;
-            const letterSpacing = rawLS === "normal" || !rawLS ? 0 : parseFloat(rawLS);
-            const rawLH = cs.lineHeight;
-            let lineHeight = 1.5;
-            if (rawLH && rawLH !== "normal" && Number.isFinite(fontSize) && fontSize > 0) {
-                lineHeight = parseFloat(rawLH) / fontSize;
-            }
-
-            return {
-                fontSize: Number.isFinite(fontSize) ? roundStep(clampVal(fontSize, 10, 64), 1) : null,
-                letterSpacing: Number.isFinite(letterSpacing) ? roundStep(clampVal(letterSpacing, -2, 12), 0.5) : 0,
-                lineHeight: Number.isFinite(lineHeight) ? Math.round(clampVal(lineHeight, 1.0, 2.5) * 10) / 10 : 1.5,
-            };
-        } catch {
-            return null;
-        }
-    }
-
-    function getComputedBgBaseFromPreview() {
-        const fallback = { posX: 50, posY: 50, zoom: 100 };
-        try {
-            const frameDoc = els.previewFrame.contentDocument;
-            const frameWin = els.previewFrame.contentWindow;
-            if (!frameDoc || !frameWin) return fallback;
-            const el = frameDoc.querySelector("#b") || frameDoc.querySelector("#c");
-            if (!el) return fallback;
-            const cs = frameWin.getComputedStyle(el);
-
-            let posX = 50;
-            let posY = 50;
-            const posParts = (cs.backgroundPosition || "50% 50%").split(/\s+/);
-            if (posParts[0] && posParts[0].endsWith("%")) {
-                const px = parseFloat(posParts[0]);
-                if (Number.isFinite(px)) posX = Math.round(clampVal(px, 0, 100));
-            }
-            if (posParts[1] && posParts[1].endsWith("%")) {
-                const py = parseFloat(posParts[1]);
-                if (Number.isFinite(py)) posY = Math.round(clampVal(py, 0, 100));
-            }
-
-            let zoom = 100;
-            const sizeStr = (cs.backgroundSize || "").trim();
-            if (sizeStr && sizeStr.endsWith("%")) {
-                const z = parseFloat(sizeStr.split(/\s+/)[0]);
-                if (Number.isFinite(z)) zoom = Math.round(clampVal(z, 50, 250));
-            }
-
-            return { posX, posY, zoom };
-        } catch {
-            return fallback;
-        }
-    }
-
-    function getComputedImgBaseFromPreview() {
-        const fallback = { width: 100, radius: 25, radiusUnit: "px", borderSize: 1, borderType: "solid" };
-        try {
-            const frameDoc = els.previewFrame.contentDocument;
-            const frameWin = els.previewFrame.contentWindow;
-            if (!frameDoc || !frameWin) return fallback;
-            const img = frameDoc.querySelector("#c img") || frameDoc.querySelector("#b img");
-            if (!img) return fallback;
-            const cs = frameWin.getComputedStyle(img);
-
-            let width = 100;
-            const parent = img.parentElement;
-            if (parent && parent.clientWidth > 0) {
-                const iw = parseFloat(cs.width);
-                if (Number.isFinite(iw) && iw > 0) {
-                    width = Math.round(clampVal((iw / parent.clientWidth) * 100, 10, 100));
-                }
-            }
-
-            let radius = 25;
-            let radiusUnit = "px";
-            const rawRad = (cs.borderTopLeftRadius || "25px").trim();
-            if (rawRad.endsWith("%")) {
-                radiusUnit = "%";
-                const rv = parseFloat(rawRad);
-                if (Number.isFinite(rv)) radius = Math.round(clampVal(rv, 0, 100));
-            } else {
-                const rv = parseFloat(rawRad);
-                if (Number.isFinite(rv)) radius = Math.round(clampVal(rv, 0, 100));
-            }
-
-            let borderSize = 1;
-            const rawBS = parseFloat(cs.borderTopWidth);
-            if (Number.isFinite(rawBS)) {
-                borderSize = roundStep(clampVal(rawBS, 0, 12), 0.5);
-            }
-
-            const borderType = cs.borderTopStyle || "solid";
-
-            return { width, radius, radiusUnit, borderSize, borderType };
-        } catch {
-            return fallback;
-        }
-    }
-
-    function refreshComputedBaselines() {
-        const tags = ["h1", "h2", "h3", "p", "i", "b"];
-        tags.forEach((tag) => {
-            const computed = getComputedTagBaseFromPreview(tag);
-            if (computed) {
-                state.computedBases.tags[tag] = computed;
-            }
-        });
-        state.computedBases.bg = getComputedBgBaseFromPreview();
-        state.computedBases.img = getComputedImgBaseFromPreview();
-    }
-
     function getTemplateBaseForTag(tpl, tag) {
         const parsed = parseTemplateRules(tpl.style);
         const sel = `#b ${tag}`;
         const props = parsed.map.get(sel) || [];
         const colorProp = props.find((p) => p.key === "color");
         const sizeProp = props.find((p) => p.key === "font-size");
-        const lsProp = props.find((p) => p.key === "letter-spacing");
-        const lhProp = props.find((p) => p.key === "line-height");
 
         let defaultColor = colorProp ? normalizeHex(colorProp.val) : null;
         if (!defaultColor && (tag === "h2" || tag === "h3")) {
@@ -783,29 +849,23 @@
         }
         if (!defaultColor) defaultColor = "#E2E8F0";
 
-        const computed = state.computedBases.tags[tag] || {};
-        const fallbackSizes = { h1: 34, h2: 23, h3: 17, p: 14, i: 14, b: 14 };
+        const extBase =
+            state.externalCssBaselines &&
+            state.externalCssBaselines.url === tpl.css &&
+            state.externalCssBaselines.tags
+                ? state.externalCssBaselines.tags[tag]
+                : null;
 
-        const parsedSize = sizeProp ? parseFloat(sizeProp.val) : null;
+        const fallbackSizes = { h1: 34, h2: 23, h3: 17, p: 14, i: 14, b: 14 };
+        const parsedSize = sizeProp ? parseFloat(sizeProp.val) : NaN;
         const fontSize = Number.isFinite(parsedSize)
             ? parsedSize
-            : Number.isFinite(computed.fontSize)
-              ? computed.fontSize
+            : extBase && Number.isFinite(extBase.fontSize)
+              ? extBase.fontSize
               : fallbackSizes[tag];
 
-        const parsedLS = lsProp ? parseFloat(lsProp.val) : null;
-        const letterSpacing = Number.isFinite(parsedLS)
-            ? roundStep(clampVal(parsedLS, -2, 12), 0.5)
-            : Number.isFinite(computed.letterSpacing)
-              ? computed.letterSpacing
-              : 0;
-
-        const parsedLH = lhProp ? parseFloat(lhProp.val) : null;
-        const lineHeight = Number.isFinite(parsedLH)
-            ? Math.round(clampVal(parsedLH, 1.0, 2.5) * 10) / 10
-            : Number.isFinite(computed.lineHeight)
-              ? computed.lineHeight
-              : 1.5;
+        const letterSpacing = extBase && Number.isFinite(extBase.letterSpacing) ? extBase.letterSpacing : 0;
+        const lineHeight = extBase && Number.isFinite(extBase.lineHeight) ? extBase.lineHeight : 1.5;
 
         return {
             hasOriginalRule: parsed.map.has(sel),
@@ -866,6 +926,10 @@
 
     function updateLiveOutput() {
         const tpl = getSelectedTemplate();
+        if (state.externalCssBaselines.url !== tpl.css) {
+            syncExternalCssBaselines(tpl);
+        }
+
         const {
             html: storyHtml,
             presentElements,
@@ -936,53 +1000,6 @@
             state.rafPending = false;
             updateLiveOutput();
         });
-    }
-
-    function syncControlsAfterStylesheetLoad() {
-        refreshComputedBaselines();
-        const tpl = getSelectedTemplate();
-
-        ["h1", "h2", "h3", "p", "i", "b"].forEach((tag) => {
-            const cfg = state.elementStyles[tag];
-            if (!cfg) return;
-            const base = getTemplateBaseForTag(tpl, tag);
-            if (!cfg.colorChanged) cfg.color = base.color;
-            if (!cfg.fontSizeChanged) cfg.fontSize = base.fontSize;
-            if (!cfg.letterSpacingChanged) cfg.letterSpacing = base.letterSpacing;
-            if (!cfg.lineHeightChanged) cfg.lineHeight = base.lineHeight;
-        });
-
-        const bgBase = state.computedBases.bg || { posX: 50, posY: 50, zoom: 100 };
-        if (!state.bgPosXChanged) state.bgPosX = bgBase.posX;
-        if (!state.bgPosYChanged) state.bgPosY = bgBase.posY;
-        if (!state.bgZoomChanged) state.bgZoom = bgBase.zoom;
-
-        const imgBase = state.computedBases.img || {
-            width: 100,
-            radius: 25,
-            radiusUnit: "px",
-            borderSize: 1,
-            borderType: "solid",
-        };
-        if (state.imgModule) {
-            if (!state.imgModule.widthChanged) state.imgModule.width = imgBase.width;
-            if (!state.imgModule.radiusChanged) {
-                state.imgModule.radius = imgBase.radius;
-                state.imgModule.radiusUnit = imgBase.radiusUnit;
-            }
-            if (!state.imgModule.borderSizeChanged) state.imgModule.borderSize = imgBase.borderSize;
-            if (!state.imgModule.borderTypeChanged) state.imgModule.borderType = imgBase.borderType;
-        }
-
-        if (GD.textStyles && typeof GD.textStyles.syncStudioControlsToTarget === "function") {
-            GD.textStyles.syncStudioControlsToTarget();
-        }
-        if (GD.bgFx && typeof GD.bgFx.syncBgFxControls === "function") {
-            GD.bgFx.syncBgFxControls();
-        }
-        if (GD.imgModule && typeof GD.imgModule.syncImageModuleControls === "function") {
-            GD.imgModule.syncImageModuleControls();
-        }
     }
 
     function openCustomDropdown({ title, groups, currentValue, onSelect }) {
@@ -1160,6 +1177,7 @@
                 }
             }
         });
+        syncExternalCssBaselines(tpl);
         renderTemplates();
         scheduleLiveUpdate();
     }
@@ -1308,6 +1326,7 @@
             GD.imgModule.initImageModule();
         }
         els.storyInput.value = DEFAULT_STORY;
+        syncExternalCssBaselines(getSelectedTemplate());
         renderCategories();
         renderTemplates();
         updateLiveOutput();
@@ -1330,9 +1349,9 @@
         hexToHsva,
         hsvaToHex,
         parseTemplateRules,
+        fetchExternalCssFromCache,
+        syncExternalCssBaselines,
         computeHeadingComplementColor,
-        refreshComputedBaselines,
-        syncControlsAfterStylesheetLoad,
         getTemplateBaseForTag,
         getSelectedTemplate,
         renderTemplateMarkup,
