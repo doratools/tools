@@ -62,6 +62,10 @@
         },
     ];
 
+    function getBgBase() {
+        return (GD.state.computedBases && GD.state.computedBases.bg) || { posX: 50, posY: 50, zoom: 100 };
+    }
+
     function getSelectedBgFxItem() {
         const { state } = GD;
         if (!state.bgFxSelected) return null;
@@ -88,16 +92,19 @@
         }
 
         if (state.bgImageEnabled) {
+            const base = getBgBase();
             const imgValidation = validateImageLink(state.bgImageUrl);
             const safeBgUrl = imgValidation.valid ? state.bgImageUrl.trim().replace(/['"\\]/g, "") : "";
             if (safeBgUrl) {
                 cVars.push(`--bg:url('${safeBgUrl}');`);
             }
-            const posChanged = Number(state.bgPosX) !== 50 || Number(state.bgPosY) !== 50;
+            const posChanged =
+                (state.bgPosXChanged && Number(state.bgPosX) !== Number(base.posX)) ||
+                (state.bgPosYChanged && Number(state.bgPosY) !== Number(base.posY));
             if (posChanged) {
                 cVars.push(`--bgp:${Number(state.bgPosX)}% ${Number(state.bgPosY)}%;`);
             }
-            if (Number(state.bgZoom) !== 100) {
+            if (state.bgZoomChanged && Number(state.bgZoom) !== Number(base.zoom)) {
                 cVars.push(`--bgs:${Number(state.bgZoom)}%;`);
             }
         }
@@ -109,19 +116,28 @@
 
     function resetBgFxToDefault() {
         const { state } = GD;
+        const base = getBgBase();
         state.bgFxSelected = "";
         state.bgFxColor1 = "#38BDF8";
         state.bgFxColor2 = "#A78BFA";
         state.bgImageEnabled = false;
         state.bgImageUrl = "";
-        state.bgPosX = 50;
-        state.bgPosY = 50;
-        state.bgZoom = 100;
+        state.bgPosX = base.posX;
+        state.bgPosXChanged = false;
+        state.bgPosY = base.posY;
+        state.bgPosYChanged = false;
+        state.bgZoom = base.zoom;
+        state.bgZoomChanged = false;
         syncBgFxControls();
     }
 
     function syncBgFxControls() {
         const { els, state, paintSwatchChip, updateSliderVisual, validateImageLink } = GD;
+        const base = getBgBase();
+
+        if (!state.bgPosXChanged) state.bgPosX = base.posX;
+        if (!state.bgPosYChanged) state.bgPosY = base.posY;
+        if (!state.bgZoomChanged) state.bgZoom = base.zoom;
 
         els.bgFxToggle.checked = state.bgFxEnabled;
         els.bgFxToggleText.textContent = state.bgFxEnabled ? "On" : "Off";
@@ -152,8 +168,8 @@
         els.bgImageStatus.classList.toggle("valid", state.bgImageEnabled && imgRes.valid);
 
         els.bgPosXSlider.value = state.bgPosX;
-        if (Number(state.bgPosX) === 50) {
-            els.bgPosXVal.textContent = "Off (50%)";
+        if (!state.bgPosXChanged || Number(state.bgPosX) === Number(base.posX)) {
+            els.bgPosXVal.textContent = `Off (${base.posX}%)`;
             els.bgPosXVal.classList.add("is-off");
         } else {
             els.bgPosXVal.textContent = `${state.bgPosX}%`;
@@ -162,8 +178,8 @@
         updateSliderVisual(els.bgPosXSlider);
 
         els.bgPosYSlider.value = state.bgPosY;
-        if (Number(state.bgPosY) === 50) {
-            els.bgPosYVal.textContent = "Off (50%)";
+        if (!state.bgPosYChanged || Number(state.bgPosY) === Number(base.posY)) {
+            els.bgPosYVal.textContent = `Off (${base.posY}%)`;
             els.bgPosYVal.classList.add("is-off");
         } else {
             els.bgPosYVal.textContent = `${state.bgPosY}%`;
@@ -172,8 +188,8 @@
         updateSliderVisual(els.bgPosYSlider);
 
         els.bgZoomSlider.value = state.bgZoom;
-        if (Number(state.bgZoom) === 100) {
-            els.bgZoomVal.textContent = "Off (100%)";
+        if (!state.bgZoomChanged || Number(state.bgZoom) === Number(base.zoom)) {
+            els.bgZoomVal.textContent = `Off (${base.zoom}%)`;
             els.bgZoomVal.classList.add("is-off");
         } else {
             els.bgZoomVal.textContent = `${state.bgZoom}%`;
@@ -250,17 +266,26 @@
         });
 
         els.bgPosXSlider.addEventListener("input", () => {
-            state.bgPosX = Number(els.bgPosXSlider.value);
+            const base = getBgBase();
+            const nextVal = Number(els.bgPosXSlider.value);
+            state.bgPosX = nextVal;
+            state.bgPosXChanged = nextVal !== Number(base.posX);
             scheduleLiveUpdate();
         });
 
         els.bgPosYSlider.addEventListener("input", () => {
-            state.bgPosY = Number(els.bgPosYSlider.value);
+            const base = getBgBase();
+            const nextVal = Number(els.bgPosYSlider.value);
+            state.bgPosY = nextVal;
+            state.bgPosYChanged = nextVal !== Number(base.posY);
             scheduleLiveUpdate();
         });
 
         els.bgZoomSlider.addEventListener("input", () => {
-            state.bgZoom = Number(els.bgZoomSlider.value);
+            const base = getBgBase();
+            const nextVal = Number(els.bgZoomSlider.value);
+            state.bgZoom = nextVal;
+            state.bgZoomChanged = nextVal !== Number(base.zoom);
             scheduleLiveUpdate();
         });
 
